@@ -4,8 +4,28 @@
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <meta name="theme-color" content="">
+    <meta name="theme-color" content="#000000">
+    <meta name="color-scheme" content="dark">
     <link rel="canonical" href="{{ canonical_url }}">
+
+    {%- comment -%}
+      Shop hero uses a fixed title tied to scrollY. Browser scroll restoration
+      after refresh restores mid-page offset under a full-height title and freezes
+      the hero — disable restoration as early as possible.
+    {%- endcomment -%}
+    {%- if template.name == 'page' and template.suffix == 'shop' or template.name == 'page' and page.handle == 'shop' -%}
+      <script>
+        (function () {
+          if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+          try {
+            window.scrollTo(0, 0);
+            document.documentElement.scrollTop = 0;
+            if (document.body) document.body.scrollTop = 0;
+          } catch (e) {}
+          window.__vspShopForceTop = true;
+        })();
+      </script>
+    {%- endif -%}
 
     {%- if settings.favicon != blank -%}
       <link rel="icon" type="image/png" href="{{ settings.favicon | image_url: width: 32, height: 32 }}">
@@ -124,6 +144,22 @@
       {{ scheme_classes | prepend: 'body' }} {
         color: rgba(var(--color-foreground), 0.75);
         background-color: rgb(var(--color-background));
+      }
+
+      /* Phone overscroll / browser chrome: keep the canvas black, never white */
+      html {
+        background: #000 !important;
+        background-color: #000 !important;
+        color-scheme: dark;
+      }
+
+      body,
+      body.gradient,
+      body .color-scheme-1,
+      #MainContent {
+        background: #000 !important;
+        background-color: #000 !important;
+        background-image: none !important;
       }
 
       :root {
@@ -278,7 +314,7 @@
         grid-template-columns: 100%;
         min-height: 100%;
         margin: 0;
-        font-size: 1.5rem;
+        font-size: 1.25rem;
         letter-spacing: 0.06rem;
         line-height: calc(1 + 0.8 / var(--font-body-scale));
         font-family: var(--font-body-family);
@@ -288,7 +324,7 @@
 
       @media screen and (min-width: 750px) {
         body {
-          font-size: 1.6rem;
+          font-size: 1.35rem;
         }
       }
     {% endstyle %}

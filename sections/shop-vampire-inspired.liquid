@@ -1,9 +1,41 @@
 {%- style -%}
+  /* Full-page black (kills white overscroll / theme gradient gaps).
+     Do NOT set overflow-x:hidden here — it forces overflow-y:auto on body and
+     creates a second scrollport (scrollbar moves, page looks frozen). */
+  html {
+    background: #000 !important;
+    background-color: #000 !important;
+    color-scheme: dark;
+    height: auto !important;
+    min-height: 100%;
+    overflow-anchor: none;
+  }
+
+  body,
+  body.gradient {
+    background: #000 !important;
+    background-color: #000 !important;
+    background-image: none !important;
+    height: auto !important;
+    min-height: 100%;
+    overflow: visible;
+    overflow-anchor: none;
+  }
+
+  #MainContent.content-for-layout {
+    background: #000;
+    min-height: 100vh;
+    min-height: 100dvh;
+    overflow-anchor: none;
+  }
+
   #shopify-section-{{ section.id }} {
     margin: 0;
     max-width: none;
     padding: 0;
     width: 100%;
+    background: #000;
+    overflow-anchor: none;
   }
 
   #shopify-section-{{ section.id }}.vsp-about-open .vsp-{{ section.id }}__nav-right .vsp-{{ section.id }}__cta {
@@ -13,11 +45,9 @@
   }
 
   .vsp-{{ section.id }} {
+    --vsp-white-seam: 0px;
     position: relative;
-    display: flex;
-    flex-direction: column;
-    min-height: 100vh;
-    min-height: 100dvh;
+    display: block;
     background: #000;
     color: #fff;
     font-family: var(--font-heading-family);
@@ -25,17 +55,46 @@
     box-sizing: border-box;
   }
 
+  /* Fixed top stack: nav + compressing SHOP title (Vampire films).
+     Transparent so product scroll passes under logos + SHOP. */
+  .vsp-{{ section.id }}__pin {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    background: transparent;
+    pointer-events: none;
+    overflow: visible;
+    overflow-anchor: none;
+  }
+
+  .vsp-{{ section.id }}__pin .vsp-{{ section.id }}__nav,
+  .vsp-{{ section.id }}__pin .vsp-{{ section.id }}__nav a,
+  .vsp-{{ section.id }}__pin .vsp-{{ section.id }}__nav button,
+  .vsp-{{ section.id }}__pin .vsp-{{ section.id }}__nav-wordmark {
+    pointer-events: auto;
+  }
+
   .vsp-{{ section.id }}__nav {
+    --vsp-logo-slot: clamp(72px, 6.8vw, 130px);
+    --vsp-logo-size: clamp(90px, 8.5vw, 160px);
+    position: relative;
     flex-shrink: 0;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-    align-items: center;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: end;
     gap: clamp(3px, 0.85vw, 8px);
     padding: 0 clamp(6px, 0.95vw, 12px);
-    background: #fff;
-    border-bottom: 1px solid rgba(0, 0, 0, 0.12);
+    /* Nav height stays on the smaller slot size; logos can spill over SHOP */
+    min-height: calc(14px + (var(--vsp-logo-slot) * 706 / 590));
+    background: transparent;
+    border-bottom: none;
     z-index: 5;
     box-sizing: border-box;
+    overflow: visible;
   }
 
   .vsp-{{ section.id }}__nav-back {
@@ -45,19 +104,19 @@
 
   .vsp-{{ section.id }}__cta,
   .vsp-{{ section.id }}__back-link {
-    /* Larger type; tight line-height keeps the white bar close to the same vertical footprint as before */
-    font-size: clamp(1.32rem, 3.45vw, 2.05rem);
-    line-height: 0.84;
+    /* Match landing page shop button size */
+    font-size: clamp(2.1rem, 5.7vw, 6.4rem);
+    line-height: 0.9;
     text-transform: lowercase;
     font-weight: 900;
     font-family: 'Proxima Nova', var(--font-heading-family), Impact, sans-serif;
-    color: #000;
+    color: #fff;
   }
 
   .vsp-{{ section.id }}__back-link {
     text-decoration: none;
     display: inline-block;
-    text-transform: none;
+    text-transform: lowercase;
   }
 
   .vsp-{{ section.id }}__back-link:hover,
@@ -66,29 +125,35 @@
   }
 
   .vsp-{{ section.id }}__back-link:focus-visible {
-    outline: 2px solid #000;
+    outline: 2px solid #fff;
     outline-offset: 3px;
   }
 
   .vsp-{{ section.id }}__nav-wordmark {
+    /* Match landing page logo position; larger logos spill over the title */
+    position: absolute;
+    top: 14px;
+    left: 50%;
+    transform: translateX(-50%);
     margin: 0;
-    justify-self: center;
-    position: relative;
-    display: inline-flex;
-    align-items: center;
     width: max-content;
-    color: #000;
+    z-index: 6;
+    color: #fff;
+    pointer-events: auto;
+    text-decoration: none;
+    display: block;
+    cursor: pointer;
   }
 
   .vsp-{{ section.id }}__nav-wordmark-logos {
     display: flex;
     align-items: center;
-    gap: clamp(3px, 0.65vw, 8px);
+    gap: clamp(18px, 3vw, 44px);
   }
 
   .vsp-{{ section.id }}__nav-wordmark-logo-wrap {
     position: relative;
-    width: clamp(13px, 1.35vw, 22px);
+    width: var(--vsp-logo-size);
   }
 
   .vsp-{{ section.id }}__nav-wordmark-logo {
@@ -104,7 +169,8 @@
 
   .vsp-{{ section.id }}__nav-wordmark-logo--base {
     opacity: 1;
-    filter: brightness(0);
+    /* White logos on transparent bar — same blur as landing */
+    filter: blur(5.5px);
     transition: opacity 140ms ease, filter 220ms ease;
     transition-delay: 0ms, 140ms;
   }
@@ -210,10 +276,503 @@
   }
 
   .vsp-{{ section.id }}__body {
-    flex: 1;
+    position: relative;
+    z-index: 1;
+    flex: 0 0 auto;
     min-height: 0;
     min-width: 0;
+    display: flex;
+    justify-content: center;
+    align-items: stretch;
+    padding-top: clamp(12px, 1.6vw, 24px);
+    padding-bottom: clamp(16px, 2.5vw, 32px);
+    background: transparent;
+    box-sizing: border-box;
+    overflow: hidden;
+    overflow-anchor: none;
+    height: calc(100vh - 120px);
+    height: calc(100dvh - 120px);
+  }
+
+  /* In-flow scroll room matching the fixed pin's initial height */
+  .vsp-{{ section.id }}__spacer {
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    pointer-events: auto;
+    overflow-anchor: none;
+  }
+
+  .vsp-{{ section.id }}.is-title-closed .vsp-{{ section.id }}__body {
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+
+  /* Stretched page title — width fixed; height follows body (squashes on scroll) */
+  .vsp-{{ section.id }}__title {
+    position: relative;
+    width: min(88vw, 1400px);
+    height: 100%;
+    margin: 0;
+    color: #fff;
+    box-sizing: border-box;
+    overflow: hidden;
+  }
+
+  .vsp-{{ section.id }}__title-svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: fill; /* height-only squash on scroll; width unchanged */
+  }
+
+  /* Product area — tight under SHOP (content-inner top padding kept minimal). */
+  .vsp-{{ section.id }}__content {
+    --vsp-pin-clearance: 0px;
+    position: relative;
+    z-index: 1;
     background: #000;
+    color: #fff;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: 0;
+    box-sizing: border-box;
+    overflow: visible;
+    overflow-anchor: none;
+  }
+
+  .vsp-{{ section.id }}__content-inner {
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    background: #000;
+    color: #fff;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: 0 clamp(6px, 0.95vw, 12px) clamp(40px, 6vw, 80px);
+    box-sizing: border-box;
+    overflow: visible;
+  }
+
+  .vsp-{{ section.id }}__pdp {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(220px, 0.75fr);
+    grid-template-areas:
+      'first buy'
+      'rest buy';
+    gap: clamp(12px, 1.4vw, 20px) clamp(16px, 2vw, 28px);
+    align-items: start;
+    overflow: visible;
+  }
+
+  .vsp-{{ section.id }}__gallery-first {
+    grid-area: first;
+    min-width: 0;
+    padding-left: clamp(4px, 0.8vw, 14px);
+    box-sizing: border-box;
+  }
+
+  .vsp-{{ section.id }}__gallery-rest {
+    grid-area: rest;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(12px, 1.4vw, 20px);
+    min-width: 0;
+    padding-left: clamp(4px, 0.8vw, 14px);
+    box-sizing: border-box;
+  }
+
+  .vsp-{{ section.id }}__gallery {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(12px, 1.4vw, 20px);
+    min-width: 0;
+    padding-left: clamp(4px, 0.8vw, 14px);
+    box-sizing: border-box;
+    margin-top: 0;
+    position: relative;
+    z-index: 0;
+  }
+
+  .vsp-{{ section.id }}__gallery-item {
+    margin: 0;
+    background: #f3f3f3;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+  }
+
+  .vsp-{{ section.id }}__gallery-item img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .vsp-{{ section.id }}__buy {
+    grid-area: buy;
+    position: sticky;
+    top: clamp(200px, 24vw, 320px);
+    align-self: start;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    text-align: left;
+    gap: clamp(18px, 2.2vw, 32px);
+    padding: 0 0 clamp(8px, 1vw, 16px);
+    max-width: none;
+    justify-self: stretch;
+    width: 100%;
+    z-index: 2;
+    background: #000;
+    box-sizing: border-box;
+    /* padding-left set in JS so copy lines up with contact */
+  }
+
+  .vsp-{{ section.id }}__buy > * {
+    max-width: 34rem;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .vsp-{{ section.id }}__buy-header {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.65rem;
+  }
+
+  .vsp-{{ section.id }}__buy-title {
+    margin: 0;
+    color: #fff;
+    font-size: clamp(1.85rem, 2.6vw, 2.6rem);
+    font-weight: 700;
+    line-height: 1.1;
+    text-transform: uppercase;
+    letter-spacing: 0.01em;
+  }
+
+  .vsp-{{ section.id }}__buy-price {
+    margin: 0;
+    color: #fff;
+    font-size: clamp(1.7rem, 2.3vw, 2.25rem);
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+
+  .vsp-{{ section.id }}__variants {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 6px;
+  }
+
+  .vsp-{{ section.id }}__variant-btn {
+    margin: 0;
+    padding: 1.15rem 1.45rem;
+    border: 1px solid #fff;
+    background: #000;
+    color: #fff;
+    font: inherit;
+    font-size: clamp(1.3rem, 1.8vw, 1.65rem);
+    font-weight: 700;
+    text-transform: uppercase;
+    cursor: pointer;
+    line-height: 1;
+    opacity: 1;
+    transition: background 160ms ease, color 160ms ease, opacity 160ms ease;
+  }
+
+  .vsp-{{ section.id }}__variant-btn.is-active {
+    background: #fff;
+    color: #000;
+    border-color: #fff;
+    box-shadow: none;
+    opacity: 1;
+  }
+
+  .vsp-{{ section.id }}__variant-btn.is-muted {
+    background: #000;
+    border-color: #fff;
+    color: #fff;
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+
+  .vsp-{{ section.id }}__add {
+    margin: 0;
+    padding: 0.85rem 1.25rem;
+    border: none;
+    background: #fff;
+    color: #000;
+    font: inherit;
+    font-size: clamp(1.5rem, 2vw, 1.9rem);
+    font-weight: 700;
+    text-transform: uppercase;
+    text-align: center;
+    cursor: pointer;
+    line-height: 1.2;
+    width: fit-content;
+    max-width: fit-content;
+    align-self: flex-start;
+    box-sizing: border-box;
+    opacity: 1;
+    transition: opacity 160ms ease;
+  }
+
+  .vsp-{{ section.id }}__add.is-disabled,
+  .vsp-{{ section.id }}__add:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+
+  .vsp-{{ section.id }}__add:hover {
+    background: #fff;
+    color: #000;
+  }
+
+  .vsp-{{ section.id }}__swatches {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.55rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .vsp-{{ section.id }}__swatch {
+    width: 2.25rem;
+    height: 2.25rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid transparent;
+    font-size: 1.2rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    line-height: 1;
+  }
+
+  .vsp-{{ section.id }}__swatch.is-active {
+    border-color: #fff;
+  }
+
+  .vsp-{{ section.id }}__model-note {
+    margin: 0;
+    font-size: clamp(1.1rem, 1.45vw, 1.35rem);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #fff;
+  }
+
+  .vsp-{{ section.id }}__buy-links {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    align-items: flex-start;
+  }
+
+  .vsp-{{ section.id }}__buy-link {
+    margin: 0;
+    padding: 0;
+    border: none;
+    background: none;
+    color: #fff;
+    font: inherit;
+    font-size: clamp(1.3rem, 1.75vw, 1.65rem);
+    font-weight: 700;
+    text-transform: uppercase;
+    cursor: pointer;
+    text-decoration: none;
+  }
+
+  .vsp-{{ section.id }}__buy-link::after {
+    content: ' ▸';
+  }
+
+  .vsp-{{ section.id }}__details {
+    display: none;
+    margin: 0;
+    font-size: clamp(1.2rem, 1.5vw, 1.4rem);
+    line-height: 1.45;
+  }
+
+  .vsp-{{ section.id }}__details.is-open {
+    display: block;
+  }
+
+  .vsp-{{ section.id }}__details p {
+    margin: 0 0 0.75em;
+  }
+
+  .vsp-{{ section.id }}__empty {
+    margin: 0;
+    padding: 3rem 1rem;
+    font-size: 1rem;
+    text-transform: uppercase;
+    font-weight: 700;
+  }
+
+  .vsp-{{ section.id }}__confirm-root {
+    position: fixed;
+    inset: 0;
+    z-index: 9500;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: clamp(16px, 3vw, 32px);
+    box-sizing: border-box;
+  }
+
+  .vsp-{{ section.id }}__confirm-root.is-open {
+    display: flex;
+  }
+
+  .vsp-{{ section.id }}__confirm-scrim {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.72);
+    border: none;
+    padding: 0;
+    margin: 0;
+    cursor: pointer;
+  }
+
+  .vsp-{{ section.id }}__confirm-panel {
+    position: relative;
+    z-index: 1;
+    width: min(100%, 22rem);
+    background: #fff;
+    color: #000;
+    padding: clamp(18px, 2.5vw, 28px);
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: clamp(14px, 2vw, 20px);
+  }
+
+  .vsp-{{ section.id }}__confirm-close {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    margin: 0;
+    padding: 0;
+    border: none;
+    background: none;
+    color: #000;
+    font: inherit;
+    font-size: 0.95rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    line-height: 1;
+  }
+
+  .vsp-{{ section.id }}__confirm-close:focus-visible {
+    outline: 2px solid #000;
+    outline-offset: 3px;
+  }
+
+  .vsp-{{ section.id }}__confirm-image-wrap {
+    margin: 0;
+    aspect-ratio: 1 / 1;
+    background: #f3f3f3;
+    overflow: hidden;
+  }
+
+  .vsp-{{ section.id }}__confirm-image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .vsp-{{ section.id }}__confirm-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    text-align: left;
+  }
+
+  .vsp-{{ section.id }}__confirm-title {
+    margin: 0;
+    font-size: clamp(1rem, 1.5vw, 1.15rem);
+    font-weight: 700;
+    line-height: 1.2;
+    text-transform: uppercase;
+  }
+
+  .vsp-{{ section.id }}__confirm-size {
+    margin: 0;
+    font-size: clamp(1.15rem, 1.8vw, 1.35rem);
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+
+  .vsp-{{ section.id }}__confirm-price {
+    margin: 0;
+    font-size: clamp(1.05rem, 1.6vw, 1.25rem);
+    font-weight: 700;
+  }
+
+  .vsp-{{ section.id }}__confirm-error {
+    margin: 0;
+    display: none;
+    color: #b00000;
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+
+  .vsp-{{ section.id }}__confirm-error.is-visible {
+    display: block;
+  }
+
+  .vsp-{{ section.id }}__confirm-submit {
+    margin: 0;
+    padding: 0.9rem 1.25rem;
+    border: none;
+    background: #000;
+    color: #fff;
+    font: inherit;
+    font-size: clamp(1.25rem, 1.8vw, 1.55rem);
+    font-weight: 700;
+    text-transform: uppercase;
+    cursor: pointer;
+    line-height: 1.2;
+  }
+
+  .vsp-{{ section.id }}__confirm-submit:disabled {
+    opacity: 0.45;
+    cursor: wait;
+  }
+
+  .vsp-{{ section.id }}__confirm-submit:focus-visible {
+    outline: 2px solid #000;
+    outline-offset: 3px;
+  }
+
+  @media screen and (max-width: 749px) {
+    .vsp-{{ section.id }}__pdp {
+      grid-template-columns: 1fr;
+      grid-template-areas:
+        'first'
+        'buy'
+        'rest';
+    }
+
+    .vsp-{{ section.id }}__buy {
+      position: static;
+      max-width: none;
+      justify-self: stretch;
+      padding: clamp(16px, 4vw, 28px) 0 clamp(12px, 3vw, 24px);
+    }
+
+    .vsp-{{ section.id }}__gallery-rest {
+      gap: 10px;
+    }
   }
 
   .vsp-{{ section.id }}__contact-root {
@@ -640,10 +1199,62 @@
   }
 
   @media screen and (max-width: 749px) {
-    .vsp-{{ section.id }}__back-link,
-    .vsp-{{ section.id }}__cta {
-      font-size: clamp(1.22rem, 7.8vw, 2.5rem);
-      line-height: 0.82;
+    .vsp-{{ section.id }}__nav {
+      --vsp-logo-slot: clamp(54px, 22vw, 96px);
+      --vsp-logo-size: clamp(66px, 26vw, 112px);
+      min-height: calc(14px + (var(--vsp-logo-slot) * 706 / 590));
+    }
+
+    .vsp-{{ section.id }}__nav-wordmark {
+      top: 10px;
+    }
+
+    .vsp-{{ section.id }}__nav-wordmark-logos {
+      gap: 18px;
+    }
+
+    .vsp-{{ section.id }}__nav-wordmark-logo,
+    .vsp-{{ section.id }}__nav-wordmark-logo--base {
+      filter: none;
+      transition: none;
+      transition-delay: 0ms;
+    }
+
+    .vsp-{{ section.id }}__nav-back,
+    .vsp-{{ section.id }}__nav-right {
+      display: none;
+    }
+
+    /* SHOP stays a fixed compact bar under the nav — no scroll squash */
+    .vsp-{{ section.id }}__body {
+      --vsp-mobile-title-h: 64px;
+      --vsp-mobile-title-gap: 28px;
+      height: calc(var(--vsp-mobile-title-h) + var(--vsp-mobile-title-gap));
+      min-height: calc(var(--vsp-mobile-title-h) + var(--vsp-mobile-title-gap));
+      max-height: calc(var(--vsp-mobile-title-h) + var(--vsp-mobile-title-gap));
+      padding-top: var(--vsp-mobile-title-gap);
+      padding-bottom: 0;
+      box-sizing: border-box;
+    }
+
+    .vsp-{{ section.id }}__title {
+      width: min(92vw, 1400px);
+      height: var(--vsp-mobile-title-h);
+    }
+
+    .vsp-{{ section.id }}__title-svg {
+      object-fit: fill;
+      height: var(--vsp-mobile-title-h);
+    }
+
+    .vsp-{{ section.id }}__spacer {
+      height: calc(14px + (clamp(54px, 22vw, 96px) * 706 / 590) + 64px + 28px);
+    }
+
+    .vsp-{{ section.id }}.is-title-closed .vsp-{{ section.id }}__body {
+      height: calc(var(--vsp-mobile-title-h) + var(--vsp-mobile-title-gap));
+      min-height: calc(var(--vsp-mobile-title-h) + var(--vsp-mobile-title-gap));
+      max-height: calc(var(--vsp-mobile-title-h) + var(--vsp-mobile-title-gap));
     }
 
     .vsp-{{ section.id }}__contact-title,
@@ -687,9 +1298,18 @@
   else
     assign back_href = routes.root_url
   endif
+  assign shop_product = section.settings.featured_product
+  if shop_product == blank and section.settings.product_collection != blank
+    assign shop_product = section.settings.product_collection.products.first
+  endif
+  assign shop_confirm_image = 'shop-mock-1.jpg' | asset_url
+  if shop_product != blank and shop_product.featured_media
+    assign shop_confirm_image = shop_product.featured_media.preview_image | image_url: width: 1200
+  endif
 -%}
 
 <section class="vsp-{{ section.id }}" aria-label="{{ section.settings.aria_label | escape }}">
+  <div class="vsp-{{ section.id }}__pin">
   <header class="vsp-{{ section.id }}__nav" role="banner">
     <div class="vsp-{{ section.id }}__nav-back">
       <a
@@ -701,16 +1321,16 @@
       </a>
     </div>
 
-    <div
+    <a
       class="vsp-{{ section.id }}__nav-wordmark"
-      role="group"
-      aria-label="{{ section.settings.brand_wordmark | escape }}"
+      href="{{ back_href }}"
+      aria-label="{{ section.settings.brand_wordmark | escape }} — home"
     >
       <span class="vsp-{{ section.id }}__nav-wordmark-logos">
         <span class="vsp-{{ section.id }}__nav-wordmark-logo-wrap vsp-{{ section.id }}__nav-wordmark-logo-wrap--1">
           <img
             src="{{ 'logo_HS.svg' | asset_url }}"
-            alt="{{ section.settings.brand_wordmark | escape }}"
+            alt=""
             class="vsp-{{ section.id }}__nav-wordmark-logo vsp-{{ section.id }}__nav-wordmark-logo--base"
             width="590"
             height="706"
@@ -765,7 +1385,7 @@
           >
         </span>
       </span>
-    </div>
+    </a>
 
     <div class="vsp-{{ section.id }}__nav-right">
       <p class="vsp-{{ section.id }}__cta"><button
@@ -787,7 +1407,273 @@
     </div>
   </header>
 
-  <div class="vsp-{{ section.id }}__body" aria-hidden="true"></div>
+  <div class="vsp-{{ section.id }}__body" id="vsp-title-body-{{ section.id }}">
+    <h2 class="vsp-{{ section.id }}__title" id="vsp-page-title-{{ section.id }}">
+      <span class="visually-hidden">{{ section.settings.page_title | default: 'SHOP' | escape }}</span>
+      <img
+        class="vsp-{{ section.id }}__title-svg"
+        src="{{ 'shop-title.svg' | asset_url }}"
+        alt=""
+        width="1236"
+        height="520"
+        decoding="async"
+        aria-hidden="true"
+      >
+    </h2>
+  </div>
+  </div>
+
+  <div class="vsp-{{ section.id }}__spacer" id="vsp-spacer-{{ section.id }}" aria-hidden="true"><span></span></div>
+
+  <div class="vsp-{{ section.id }}__content" id="vsp-content-{{ section.id }}">
+    <div class="vsp-{{ section.id }}__content-inner">
+      <div class="vsp-{{ section.id }}__pdp">
+        {%- liquid
+          assign mock_imgs = 'shop-mock-1.jpg,shop-mock-2.jpg,shop-mock-3.jpg,shop-mock-4.jpg,shop-mock-1.jpg,shop-mock-2.jpg,shop-mock-3.jpg,shop-mock-4.jpg' | split: ','
+          assign shop_image_count = 0
+          if shop_product != blank
+            for media in shop_product.media
+              if media.media_type == 'image'
+                assign shop_image_count = shop_image_count | plus: 1
+              endif
+            endfor
+          endif
+        -%}
+
+        <div class="vsp-{{ section.id }}__gallery-first">
+          {%- if shop_product != blank and shop_image_count > 0 -%}
+            {%- for media in shop_product.media -%}
+              {%- if media.media_type == 'image' -%}
+                <figure class="vsp-{{ section.id }}__gallery-item">
+                  <img
+                    src="{{ media.preview_image | image_url: width: 1600 }}"
+                    alt="{{ media.alt | default: shop_product.title | escape }}"
+                    width="{{ media.preview_image.width | default: 1400 }}"
+                    height="{{ media.preview_image.height | default: 1400 }}"
+                    loading="eager"
+                  >
+                </figure>
+                {%- break -%}
+              {%- endif -%}
+            {%- endfor -%}
+          {%- else -%}
+            <figure class="vsp-{{ section.id }}__gallery-item">
+              <img
+                src="{{ mock_imgs[0] | asset_url }}"
+                alt="Product image 1"
+                width="1400"
+                height="1400"
+                loading="eager"
+              >
+            </figure>
+          {%- endif -%}
+        </div>
+
+        <aside
+          class="vsp-{{ section.id }}__buy"
+          data-vsp-buy
+          data-confirm-image="{{ shop_confirm_image | escape }}"
+          data-product-title="{% if shop_product != blank %}{{ shop_product.title | escape }}{% else %}DOWN LEATHER PUFFA JACKET DARK BROWN{% endif %}"
+          data-product-price="{% if shop_product != blank %}{{ shop_product.price | money }}{% else %}€1,748{% endif %}"
+          data-cart-add="{{ routes.cart_add_url }}.js"
+          data-cart-clear="{{ routes.cart_clear_url }}.js"
+          data-checkout="{{ routes.root_url }}checkout"
+          {% if section.settings.stripe_checkout_endpoint != blank %}
+            data-stripe-endpoint="{{ section.settings.stripe_checkout_endpoint | escape }}"
+          {% endif %}
+        >
+          <div class="vsp-{{ section.id }}__buy-header">
+            <h3 class="vsp-{{ section.id }}__buy-title">
+              {%- if shop_product != blank -%}
+                {{- shop_product.title | upcase | escape -}}
+              {%- else -%}
+                DOWN LEATHER PUFFA JACKET DARK BROWN
+              {%- endif -%}
+            </h3>
+            <p class="vsp-{{ section.id }}__buy-price">
+              {%- if shop_product != blank -%}
+                {{- shop_product.price | money -}}
+              {%- else -%}
+                €1,748
+              {%- endif -%}
+            </p>
+          </div>
+
+          <div class="vsp-{{ section.id }}__variants" role="group" aria-label="Size">
+            {%- if shop_product != blank -%}
+              {%- for variant in shop_product.variants -%}
+                <button
+                  type="button"
+                  class="vsp-{{ section.id }}__variant-btn{% unless variant.available %} is-muted{% endunless %}"
+                  aria-pressed="false"
+                  data-variant-id="{{ variant.id }}"
+                  data-size-label="{{ variant.title | escape }}"
+                  {% unless variant.available %}disabled aria-disabled="true"{% endunless %}
+                >
+                  {{- variant.title | escape -}}
+                </button>
+              {%- endfor -%}
+            {%- else -%}
+              <button type="button" class="vsp-{{ section.id }}__variant-btn" aria-pressed="false" data-size-label="Small">
+                Small
+              </button>
+              <button type="button" class="vsp-{{ section.id }}__variant-btn" aria-pressed="false" data-size-label="Medium">
+                Medium
+              </button>
+              <button type="button" class="vsp-{{ section.id }}__variant-btn" aria-pressed="false" data-size-label="Large">
+                Large
+              </button>
+              <button type="button" class="vsp-{{ section.id }}__variant-btn" aria-pressed="false" data-size-label="XL">
+                XL
+              </button>
+            {%- endif -%}
+          </div>
+
+          <button type="button" class="vsp-{{ section.id }}__add is-disabled" disabled aria-disabled="true" data-label-idle="Select size" data-label-ready="Buy now">Select size</button>
+
+          {%- liquid
+            assign model_note_text = section.settings.model_note
+            if shop_product != blank and shop_product.metafields.custom.model_note != blank
+              assign model_note_text = shop_product.metafields.custom.model_note.value | default: shop_product.metafields.custom.model_note
+            endif
+            if model_note_text == blank
+              assign model_note_text = 'MODEL IS 182CM WEARING SIZE LARGE'
+            endif
+            assign details_label_text = section.settings.details_label | default: 'Technical Details'
+            assign size_chart_label_text = section.settings.size_chart_label | default: 'Size Chart'
+          -%}
+          <p class="vsp-{{ section.id }}__model-note">{{ model_note_text | escape }}</p>
+
+          <div class="vsp-{{ section.id }}__buy-links">
+            <button
+              type="button"
+              class="vsp-{{ section.id }}__buy-link"
+              data-vsp-toggle-details
+              aria-expanded="false"
+              aria-controls="vsp-details-{{ section.id }}"
+            >
+              {{- details_label_text | escape -}}
+            </button>
+            <div
+              class="vsp-{{ section.id }}__details"
+              id="vsp-details-{{ section.id }}"
+              data-vsp-details
+            >
+              {%- if shop_product != blank and shop_product.description != blank -%}
+                {{ shop_product.description }}
+              {%- else -%}
+                <p>Add product description in Shopify to show technical details here.</p>
+              {%- endif -%}
+            </div>
+            {%- if section.settings.size_chart_link != blank -%}
+              <a
+                class="vsp-{{ section.id }}__buy-link"
+                href="{{ section.settings.size_chart_link }}"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {{- size_chart_label_text | escape -}}
+              </a>
+            {%- else -%}
+              <button type="button" class="vsp-{{ section.id }}__buy-link" disabled aria-disabled="true">
+                {{- size_chart_label_text | escape -}}
+              </button>
+            {%- endif -%}
+          </div>
+        </aside>
+
+        <div class="vsp-{{ section.id }}__gallery-rest">
+          {%- if shop_product != blank and shop_image_count > 1 -%}
+            {%- assign skipped_first = false -%}
+            {%- for media in shop_product.media -%}
+              {%- if media.media_type == 'image' -%}
+                {%- unless skipped_first -%}
+                  {%- assign skipped_first = true -%}
+                {%- else -%}
+                  <figure class="vsp-{{ section.id }}__gallery-item">
+                    <img
+                      src="{{ media.preview_image | image_url: width: 1600 }}"
+                      alt="{{ media.alt | default: shop_product.title | escape }}"
+                      width="{{ media.preview_image.width | default: 1400 }}"
+                      height="{{ media.preview_image.height | default: 1400 }}"
+                      loading="lazy"
+                    >
+                  </figure>
+                {%- endunless -%}
+              {%- endif -%}
+            {%- endfor -%}
+          {%- elsif shop_product == blank -%}
+            {%- for mock in mock_imgs offset: 1 -%}
+              <figure class="vsp-{{ section.id }}__gallery-item">
+                <img
+                  src="{{ mock | asset_url }}"
+                  alt="Product image {{ forloop.index | plus: 1 }}"
+                  width="1400"
+                  height="1400"
+                  loading="lazy"
+                >
+              </figure>
+            {%- endfor -%}
+          {%- endif -%}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div
+    id="vsp-confirm-dialog-{{ section.id }}"
+    class="vsp-{{ section.id }}__confirm-root"
+    role="dialog"
+    aria-modal="true"
+    aria-hidden="true"
+    aria-labelledby="vsp-confirm-title-{{ section.id }}"
+  >
+    <button
+      type="button"
+      class="vsp-{{ section.id }}__confirm-scrim"
+      data-vsp-close-confirm
+      aria-label="Close confirmation"
+    ></button>
+    <div class="vsp-{{ section.id }}__confirm-panel">
+      <button type="button" class="vsp-{{ section.id }}__confirm-close" data-vsp-close-confirm>[CLOSE]</button>
+      <figure class="vsp-{{ section.id }}__confirm-image-wrap">
+        <img
+          class="vsp-{{ section.id }}__confirm-image"
+          id="vsp-confirm-image-{{ section.id }}"
+          src="{{ shop_confirm_image | escape }}"
+          alt=""
+          width="800"
+          height="800"
+        >
+      </figure>
+      <div class="vsp-{{ section.id }}__confirm-meta">
+        <p class="vsp-{{ section.id }}__confirm-title" id="vsp-confirm-title-{{ section.id }}">
+          {%- if shop_product != blank -%}
+            {{- shop_product.title | escape -}}
+          {%- else -%}
+            DOWN LEATHER PUFFA JACKET DARK BROWN
+          {%- endif -%}
+        </p>
+        <p class="vsp-{{ section.id }}__confirm-size" id="vsp-confirm-size-{{ section.id }}">Size</p>
+        <p class="vsp-{{ section.id }}__confirm-price" id="vsp-confirm-price-{{ section.id }}">
+          {%- if shop_product != blank -%}
+            {{- shop_product.price | money -}}
+          {%- else -%}
+            €1,748
+          {%- endif -%}
+        </p>
+      </div>
+      <p class="vsp-{{ section.id }}__confirm-error" id="vsp-confirm-error-{{ section.id }}" role="alert"></p>
+      <button
+        type="button"
+        class="vsp-{{ section.id }}__confirm-submit"
+        id="vsp-confirm-submit-{{ section.id }}"
+        data-vsp-confirm-pay
+      >
+        Confirm
+      </button>
+    </div>
+  </div>
 
   <div
     id="vsp-contact-dialog-{{ section.id }}"
@@ -959,6 +1845,435 @@
 
     if (!sectionEl) return;
 
+    // Fixed pin + spacer: title HEIGHT compresses on scroll while staying pinned.
+    // Title height is always derived from pageYOffset so it cannot desync from scroll.
+    const vspRoot = qs(prefix, sectionEl) || sectionEl.querySelector('[class^="vsp-"]');
+    const titleBody = document.getElementById('vsp-title-body-' + sectionId);
+    const spacer = document.getElementById('vsp-spacer-' + sectionId);
+    const navEl = qs(prefix + '__nav', sectionEl);
+    var basePadT = null;
+    var basePadB = null;
+    var cachedNavH = 0;
+    var spacerSet = false;
+    var mobileFixedTitle = false;
+    var MOBILE_TITLE_H = 64;
+    var MOBILE_TITLE_GAP = 28;
+
+    function isMobileShop() {
+      return window.matchMedia('(max-width: 749px)').matches;
+    }
+
+    function scrollY() {
+      return window.pageYOffset || document.documentElement.scrollTop || 0;
+    }
+
+    function measureNavH() {
+      if (!navEl) return 0;
+      cachedNavH = navEl.getBoundingClientRect().height || cachedNavH;
+      return cachedNavH;
+    }
+
+    function ensureSpacer() {
+      if (!spacer) return;
+      var next;
+      if (mobileFixedTitle) {
+        if (!cachedNavH) measureNavH();
+        next = Math.round(cachedNavH + MOBILE_TITLE_H + MOBILE_TITLE_GAP) + 'px';
+      } else {
+        next = window.innerHeight + 'px';
+      }
+      if (spacer.style.height !== next) spacer.style.height = next;
+      spacerSet = true;
+    }
+
+    function captureBasePadding() {
+      if (!titleBody || (basePadT !== null && basePadB !== null)) return;
+      var cs = window.getComputedStyle(titleBody);
+      basePadT = parseFloat(cs.paddingTop) || 0;
+      basePadB = parseFloat(cs.paddingBottom) || 0;
+    }
+
+    function applyFixedMobileTitle() {
+      if (!titleBody) return;
+      titleBody.style.paddingTop = MOBILE_TITLE_GAP + 'px';
+      titleBody.style.paddingBottom = '0px';
+      titleBody.style.height = MOBILE_TITLE_H + MOBILE_TITLE_GAP + 'px';
+      if (vspRoot) vspRoot.classList.remove('is-title-closed');
+    }
+
+    function updateShopTitle() {
+      if (!titleBody || !navEl) return;
+      if (!cachedNavH) measureNavH();
+      if (!spacerSet) ensureSpacer();
+
+      if (mobileFixedTitle) {
+        applyFixedMobileTitle();
+        return;
+      }
+
+      captureBasePadding();
+
+      var y = scrollY();
+      var titleH = window.innerHeight - cachedNavH - y;
+      if (titleH < 0) titleH = 0;
+
+      var padT = basePadT || 0;
+      var padB = basePadB || 0;
+      var padSum = padT + padB;
+      if (titleH <= 0) {
+        padT = 0;
+        padB = 0;
+      } else if (padSum > 0 && titleH < padSum) {
+        var scale = titleH / padSum;
+        padT = (basePadT || 0) * scale;
+        padB = (basePadB || 0) * scale;
+      }
+
+      titleBody.style.paddingTop = padT + 'px';
+      titleBody.style.paddingBottom = padB + 'px';
+      titleBody.style.height = titleH + 'px';
+
+      if (vspRoot) {
+        vspRoot.classList.toggle('is-title-closed', titleH <= 0);
+      }
+    }
+
+    function unlockPageScroll() {
+      document.documentElement.style.overflow = '';
+      document.body.style.overflow = '';
+      document.body.classList.remove('overflow-hidden');
+    }
+
+    var lastSyncedY = -1;
+    var lastSyncedH = -1;
+
+    function syncTitleNow() {
+      if (mobileFixedTitle) {
+        if (!spacerSet) ensureSpacer();
+        applyFixedMobileTitle();
+        return;
+      }
+      var y = scrollY();
+      // Always recompute from live scroll — this is what stops the
+      // "scrollbar moves / page frozen" desync after refresh.
+      if (!cachedNavH) measureNavH();
+      var titleH = window.innerHeight - cachedNavH - y;
+      if (titleH < 0) titleH = 0;
+      if (y === lastSyncedY && titleH === lastSyncedH && spacerSet) return;
+      lastSyncedY = y;
+      lastSyncedH = titleH;
+      updateShopTitle();
+    }
+
+    function bootFromTop() {
+      if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+      window.scrollTo(0, 0);
+      document.documentElement.scrollTop = 0;
+      if (document.body) document.body.scrollTop = 0;
+      unlockPageScroll();
+      mobileFixedTitle = isMobileShop();
+      cachedNavH = 0;
+      basePadT = null;
+      basePadB = null;
+      spacerSet = false;
+      lastSyncedY = -1;
+      lastSyncedH = -1;
+      if (titleBody) {
+        titleBody.style.height = '';
+        titleBody.style.paddingTop = '';
+        titleBody.style.paddingBottom = '';
+      }
+      measureNavH();
+      ensureSpacer();
+      if (!mobileFixedTitle) captureBasePadding();
+      syncTitleNow();
+    }
+
+    // Permanent sync loop: catches scroll restoration that fires with no scroll event
+    function syncLoop() {
+      syncTitleNow();
+      requestAnimationFrame(syncLoop);
+    }
+
+    bootFromTop();
+    requestAnimationFrame(syncLoop);
+    window.addEventListener('scroll', syncTitleNow, { passive: true });
+    document.addEventListener('scroll', syncTitleNow, { passive: true, capture: true });
+    function alignBuyToContact() {
+      var cta = qs(prefix + '__cta', sectionEl);
+      var buy = qs(prefix + '__buy', sectionEl);
+      if (!cta || !buy) return;
+      buy.style.paddingLeft = '0px';
+      requestAnimationFrame(function () {
+        var ctaLeft = cta.getBoundingClientRect().left;
+        var buyLeft = buy.getBoundingClientRect().left;
+        var pad = Math.max(0, Math.round(ctaLeft - buyLeft));
+        buy.style.paddingLeft = pad + 'px';
+      });
+    }
+
+    window.addEventListener('resize', function () {
+      mobileFixedTitle = isMobileShop();
+      cachedNavH = 0;
+      basePadT = null;
+      basePadB = null;
+      spacerSet = false;
+      lastSyncedY = -1;
+      lastSyncedH = -1;
+      if (titleBody) {
+        titleBody.style.height = '';
+        titleBody.style.paddingTop = '';
+        titleBody.style.paddingBottom = '';
+      }
+      measureNavH();
+      ensureSpacer();
+      if (!mobileFixedTitle) captureBasePadding();
+      syncTitleNow();
+      alignBuyToContact();
+    });
+    window.addEventListener('pageshow', function () {
+      bootFromTop();
+      alignBuyToContact();
+    });
+    window.addEventListener('load', function () {
+      bootFromTop();
+      // Late restoration from the browser — re-assert top, sync anyway
+      setTimeout(bootFromTop, 0);
+      setTimeout(bootFromTop, 50);
+      setTimeout(function () {
+        // If something still restored mid-page, at least match title to scroll
+        syncTitleNow();
+        alignBuyToContact();
+      }, 100);
+      alignBuyToContact();
+    });
+    alignBuyToContact();
+    requestAnimationFrame(alignBuyToContact);
+
+    // Product panel: size select + buy confirmation → Shopify checkout (Stripe via Shopify Payments)
+    (function initShopBuy() {
+      var detailsBtn = qs('[data-vsp-toggle-details]', sectionEl);
+      var details = qs('[data-vsp-details]', sectionEl);
+      if (detailsBtn && details) {
+        detailsBtn.addEventListener('click', function () {
+          var open = details.classList.toggle('is-open');
+          detailsBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+      }
+
+      var buyPanel = qs('[data-vsp-buy]', sectionEl);
+      var sizeGroup = qs(prefix + '__variants', sectionEl);
+      var addBtn = qs(prefix + '__add', sectionEl);
+      var confirmRoot = document.getElementById('vsp-confirm-dialog-' + sectionId);
+      var confirmImg = document.getElementById('vsp-confirm-image-' + sectionId);
+      var confirmTitle = document.getElementById('vsp-confirm-title-' + sectionId);
+      var confirmSize = document.getElementById('vsp-confirm-size-' + sectionId);
+      var confirmPrice = document.getElementById('vsp-confirm-price-' + sectionId);
+      var confirmError = document.getElementById('vsp-confirm-error-' + sectionId);
+      var confirmSubmit = document.getElementById('vsp-confirm-submit-' + sectionId);
+      var selectedVariantId = null;
+      var selectedSizeLabel = '';
+      var paying = false;
+
+      function syncAddEnabled() {
+        if (!addBtn || !sizeGroup) return;
+        var active = sizeGroup.querySelector(prefix + '__variant-btn.is-active');
+        var hasSize = Boolean(active);
+        var idleLabel = addBtn.getAttribute('data-label-idle') || 'Select size';
+        var readyLabel = addBtn.getAttribute('data-label-ready') || 'Buy now';
+        addBtn.disabled = !hasSize;
+        addBtn.setAttribute('aria-disabled', hasSize ? 'false' : 'true');
+        addBtn.classList.toggle('is-disabled', !hasSize);
+        addBtn.textContent = hasSize ? readyLabel : idleLabel;
+        if (active) {
+          selectedVariantId = active.getAttribute('data-variant-id') || null;
+          selectedSizeLabel = active.getAttribute('data-size-label') || active.textContent.trim();
+        } else {
+          selectedVariantId = null;
+          selectedSizeLabel = '';
+        }
+      }
+
+      function setConfirmError(msg) {
+        if (!confirmError) return;
+        if (msg) {
+          confirmError.textContent = msg;
+          confirmError.classList.add('is-visible');
+        } else {
+          confirmError.textContent = '';
+          confirmError.classList.remove('is-visible');
+        }
+      }
+
+      function openConfirm() {
+        if (!confirmRoot || !selectedSizeLabel) return;
+        if (confirmImg && buyPanel) {
+          confirmImg.src = buyPanel.getAttribute('data-confirm-image') || confirmImg.src;
+        }
+        if (confirmTitle && buyPanel) {
+          confirmTitle.textContent = buyPanel.getAttribute('data-product-title') || confirmTitle.textContent;
+        }
+        if (confirmPrice && buyPanel) {
+          confirmPrice.textContent = buyPanel.getAttribute('data-product-price') || confirmPrice.textContent;
+        }
+        if (confirmSize) confirmSize.textContent = 'Size ' + selectedSizeLabel;
+        setConfirmError('');
+        confirmRoot.classList.add('is-open');
+        confirmRoot.setAttribute('aria-hidden', 'false');
+        updateBodyOverflow();
+        if (confirmSubmit) confirmSubmit.focus({ preventScroll: true });
+      }
+
+      function closeConfirm() {
+        if (!confirmRoot || paying) return;
+        confirmRoot.classList.remove('is-open');
+        confirmRoot.setAttribute('aria-hidden', 'true');
+        setConfirmError('');
+        updateBodyOverflow();
+        if (addBtn) addBtn.focus({ preventScroll: true });
+      }
+
+      function shopifyRoot() {
+        return (window.Shopify && window.Shopify.routes && window.Shopify.routes.root) || '/';
+      }
+
+      function checkoutUrl() {
+        if (buyPanel && buyPanel.getAttribute('data-checkout')) {
+          return buyPanel.getAttribute('data-checkout');
+        }
+        return shopifyRoot() + 'checkout';
+      }
+
+      function cartAddUrl() {
+        if (buyPanel && buyPanel.getAttribute('data-cart-add')) {
+          return buyPanel.getAttribute('data-cart-add');
+        }
+        return shopifyRoot() + 'cart/add.js';
+      }
+
+      function cartClearUrl() {
+        if (buyPanel && buyPanel.getAttribute('data-cart-clear')) {
+          return buyPanel.getAttribute('data-cart-clear');
+        }
+        return shopifyRoot() + 'cart/clear.js';
+      }
+
+      async function startCheckout() {
+        if (paying) return;
+        setConfirmError('');
+        var payUrl = checkoutUrl();
+        var stripeEndpoint = buyPanel && buyPanel.getAttribute('data-stripe-endpoint');
+        if (!stripeEndpoint && !selectedVariantId) {
+          setConfirmError('Add the Stripe checkout endpoint or a featured product to enable payment.');
+          return;
+        }
+        paying = true;
+        if (confirmSubmit) {
+          confirmSubmit.disabled = true;
+          confirmSubmit.textContent = 'Redirecting to payment…';
+        }
+        try {
+          // Preferred: dedicated Stripe Checkout Session API (hosted Stripe pay page)
+          if (stripeEndpoint) {
+            var stripeRes = await fetch(stripeEndpoint, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                Accept: 'application/json'
+              },
+              body: JSON.stringify({
+                size: selectedSizeLabel,
+                variantId: selectedVariantId,
+                title: buyPanel.getAttribute('data-product-title') || '',
+                successUrl: window.location.origin + window.location.pathname + '?paid=1',
+                cancelUrl: window.location.href
+              })
+            });
+            var stripeJson = await stripeRes.json().catch(function () { return null; });
+            if (!stripeRes.ok || !stripeJson || !stripeJson.url) {
+              throw new Error((stripeJson && stripeJson.error) || 'Could not open Stripe checkout.');
+            }
+            window.location.assign(stripeJson.url);
+            return;
+          }
+
+          // Fallback: Shopify checkout (Shopify Payments uses Stripe for cards)
+          await fetch(cartClearUrl(), {
+            method: 'POST',
+            headers: { Accept: 'application/json' },
+            credentials: 'same-origin'
+          }).catch(function () { return null; });
+
+          var addRes = await fetch(cartAddUrl(), {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Accept: 'application/json'
+            },
+            credentials: 'same-origin',
+            body: JSON.stringify({
+              items: [{ id: Number(selectedVariantId), quantity: 1 }]
+            })
+          });
+          var addJson = await addRes.json().catch(function () { return null; });
+          if (!addRes.ok) {
+            var msg = (addJson && (addJson.description || addJson.message)) || 'Could not start checkout.';
+            throw new Error(msg);
+          }
+
+          window.location.assign(payUrl);
+        } catch (err) {
+          paying = false;
+          if (confirmSubmit) {
+            confirmSubmit.disabled = false;
+            confirmSubmit.textContent = 'Confirm';
+          }
+          setConfirmError((err && err.message) || 'Could not start checkout.');
+        }
+      }
+
+      if (sizeGroup) {
+        sizeGroup.addEventListener('click', function (e) {
+          var btn = e.target.closest(prefix + '__variant-btn');
+          if (!btn || btn.classList.contains('is-muted') || btn.disabled) return;
+          sizeGroup.querySelectorAll(prefix + '__variant-btn').forEach(function (b) {
+            if (b.classList.contains('is-muted')) return;
+            b.classList.toggle('is-active', b === btn);
+            b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+          });
+          syncAddEnabled();
+        });
+      }
+
+      if (addBtn) {
+        addBtn.addEventListener('click', function () {
+          if (addBtn.disabled || addBtn.classList.contains('is-disabled')) return;
+          openConfirm();
+        });
+      }
+
+      if (confirmRoot) {
+        confirmRoot.addEventListener('click', function (e) {
+          if (!confirmRoot.classList.contains('is-open')) return;
+          if (e.target.closest('[data-vsp-close-confirm]')) {
+            e.preventDefault();
+            closeConfirm();
+          }
+          if (e.target.closest('[data-vsp-confirm-pay]')) {
+            e.preventDefault();
+            startCheckout();
+          }
+        });
+      }
+
+      window.__vspCloseConfirm = closeConfirm;
+      window.__vspConfirmIsOpen = function () {
+        return Boolean(confirmRoot && confirmRoot.classList.contains('is-open'));
+      };
+
+      syncAddEnabled();
+    })();
+
     const root = document.getElementById('vsp-contact-dialog-' + sectionId);
     const trigger = document.getElementById('vsp-contact-trigger-' + sectionId);
     const aboutRoot = document.getElementById('vsp-about-dialog-' + sectionId);
@@ -967,11 +2282,18 @@
     function updateBodyOverflow() {
       var contactOpen = root && root.classList.contains('is-open');
       var aboutOpen = aboutRoot && aboutRoot.classList.contains('is-open');
-      document.documentElement.style.overflow = contactOpen || aboutOpen ? 'hidden' : '';
+      var confirmOpen = typeof window.__vspConfirmIsOpen === 'function' && window.__vspConfirmIsOpen();
+      var lock = Boolean(contactOpen || aboutOpen || confirmOpen);
+      document.documentElement.style.overflow = lock ? 'hidden' : '';
+      document.body.style.overflow = lock ? 'hidden' : '';
+      document.body.classList.remove('overflow-hidden');
       if (sectionEl) {
         sectionEl.classList.toggle('vsp-about-open', Boolean(aboutOpen));
       }
     }
+
+    // Always start unlocked — hot reload / drawer state must not leave scroll trapped
+    updateBodyOverflow();
 
     function openDrawer() {
       if (!root) return;
@@ -1046,7 +2368,9 @@
 
     document.addEventListener('keydown', function (e) {
       if (e.key !== 'Escape') return;
-      if (root && root.classList.contains('is-open')) closeDrawer();
+      if (typeof window.__vspConfirmIsOpen === 'function' && window.__vspConfirmIsOpen()) {
+        if (typeof window.__vspCloseConfirm === 'function') window.__vspCloseConfirm();
+      } else if (root && root.classList.contains('is-open')) closeDrawer();
       else if (aboutRoot && aboutRoot.classList.contains('is-open')) closeAboutDrawer();
     });
 
@@ -1089,7 +2413,7 @@
       "type": "text",
       "id": "back_label",
       "label": "Close link text",
-      "default": "> BACK"
+      "default": "> back"
     },
     {
       "type": "url",
@@ -1111,9 +2435,68 @@
       "info": "First word opens contact; second opens about. Shown as first/second (e.g. contact/about)."
     },
     {
+      "type": "text",
+      "id": "page_title",
+      "label": "Stretched page title",
+      "default": "SHOP",
+      "info": "Fills the page width and height, stretched like wearevampire.com/films."
+    },
+    {
       "type": "url",
       "id": "legal_terms_url",
       "label": "Legal terms URL (optional)"
+    },
+    {
+      "type": "header",
+      "content": "Below title — product (Palace layout)"
+    },
+    {
+      "type": "text",
+      "id": "stripe_checkout_endpoint",
+      "label": "Stripe Checkout endpoint",
+      "default": "https://hoopersoul-stripe-checkout.ordcode-lib.workers.dev",
+      "info": "Cloudflare Worker URL that creates Stripe Checkout Sessions. Confirm opens the hosted Stripe payment page."
+    },
+    {
+      "type": "product",
+      "id": "featured_product",
+      "label": "Featured product",
+      "info": "Gallery, title, price, and sizes come from this product. Upload/reorder images on the product in Shopify admin. Mock images show only if this is empty."
+    },
+    {
+      "type": "collection",
+      "id": "product_collection",
+      "label": "Fallback collection",
+      "info": "Used only if no featured product is set (first product)."
+    },
+    {
+      "type": "text",
+      "id": "model_note",
+      "label": "Model / fit note",
+      "default": "MODEL IS 182CM WEARING SIZE LARGE",
+      "info": "Used unless the product has metafield custom.model_note."
+    },
+    {
+      "type": "text",
+      "id": "details_label",
+      "label": "Details button label",
+      "default": "Technical Details"
+    },
+    {
+      "type": "paragraph",
+      "content": "Technical Details body uses the product description from Shopify admin."
+    },
+    {
+      "type": "text",
+      "id": "size_chart_label",
+      "label": "Size chart label",
+      "default": "Size Chart"
+    },
+    {
+      "type": "url",
+      "id": "size_chart_link",
+      "label": "Size chart link",
+      "info": "Opens in a new tab. Leave empty to show the label disabled."
     },
     {
       "type": "header",

@@ -8,3 +8,9 @@
 ehthumbs.db
 Thumbs.db
 .shopify
+
+# Dependencies / build
+node_modules/
+stripe-checkout/node_modules/
+stripe-checkout/.wrangler/
+.wrangler/

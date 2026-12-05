@@ -4,9 +4,14 @@
       "type": "shop-vampire-inspired",
       "settings": {
         "aria_label": "Shop",
-        "back_label": "> BACK",
+        "back_label": "> back",
         "brand_wordmark": "Hoopers Soul",
-        "nav_cta_words": "contact about"
+        "nav_cta_words": "contact about",
+        "page_title": "SHOP",
+        "model_note": "MODEL IS 182CM WEARING SIZE LARGE",
+        "details_label": "Technical Details",
+        "size_chart_label": "Size Chart",
+        "stripe_checkout_endpoint": "https://hoopersoul-stripe-checkout.ordcode-lib.workers.dev"
       }
     }
   },

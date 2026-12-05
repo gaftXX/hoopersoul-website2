@@ -4,6 +4,15 @@
     overflow: hidden;
     height: 100%;
     overscroll-behavior: none;
+    background: #000 !important;
+    background-color: #000 !important;
+    color-scheme: dark;
+  }
+
+  body:has(#shopify-section-{{ section.id }}).gradient {
+    background: #000 !important;
+    background-color: #000 !important;
+    background-image: none !important;
   }
 
   body:has(#shopify-section-{{ section.id }}) #MainContent {
@@ -13,6 +22,7 @@
     height: 100vh;
     height: 100dvh;
     max-height: 100dvh;
+    background: #000 !important;
   }
 
   #shopify-section-{{ section.id }} {
@@ -352,11 +362,6 @@
   }
 
   @media screen and (max-width: 749px) {
-    .vampire-landing-{{ section.id }}__small-copy,
-    .vampire-landing-{{ section.id }}__corner-copy {
-      display: none;
-    }
-
     .vampire-landing-{{ section.id }}__wordmark {
       top: 48px;
     }
@@ -369,27 +374,82 @@
       width: clamp(54px, 22vw, 96px);
     }
 
+    .vampire-landing-{{ section.id }}__wordmark-logo,
+    .vampire-landing-{{ section.id }}__wordmark-logo--base {
+      filter: none;
+      transition: none;
+      transition-delay: 0ms;
+    }
+
     .vampire-landing-{{ section.id }}__wordmark-mark {
       font-size: clamp(9px, 3.8vw, 14px);
       top: 2px;
       margin-left: 2px;
     }
 
+    /* One dedicated block under logos; one under countdown (hide side duplicates) */
+    .vampire-landing-{{ section.id }}__small-copy--right,
+    .vampire-landing-{{ section.id }}__corner-copy--right {
+      display: none;
+    }
+
+    .vampire-landing-{{ section.id }}__small-copy--left {
+      display: block;
+      top: calc(48px + clamp(54px, 22vw, 96px) * 706 / 590 - 10px);
+      left: 12px;
+      right: 12px;
+      width: auto;
+      max-width: none;
+      text-align: left;
+      font-size: clamp(1.2rem, 4.2vw, 1.45rem);
+      line-height: 1.25;
+      z-index: 3;
+    }
+
+    .vampire-landing-{{ section.id }}__corner-copy--left {
+      display: block;
+      bottom: 8px;
+      left: 12px;
+      right: 12px;
+      width: auto;
+      max-width: none;
+      text-align: left;
+      font-size: clamp(1.2rem, 4.2vw, 1.45rem);
+      line-height: 1.25;
+      z-index: 5;
+    }
+
+    /* Split contact | about under dedicated copy; contact far left */
     .vampire-landing-{{ section.id }}__cta {
-      top: 120px;
-      right: 16px;
+      top: calc(48px + clamp(54px, 22vw, 96px) * 706 / 590 - 10px + 4.1em);
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
       font-size: clamp(1.25rem, 7vw, 2.3rem);
     }
 
+    .vampire-landing-{{ section.id }}__cta-about {
+      margin-inline-start: 0;
+    }
+
+    .vampire-landing-{{ section.id }}__cta-rest {
+      display: none;
+    }
+
+    /* Countdown above bottom dedicated copy; shop above countdown */
     .vampire-landing-{{ section.id }}__center-copy {
       width: calc(100% - 24px);
-      bottom: 20px;
-      font-size: clamp(2.3rem, 10.2vw, 4.4rem);
+      bottom: 96px;
+      font-size: clamp(2.1rem, 9.2vw, 4rem);
+      z-index: 4;
     }
 
     .vampire-landing-{{ section.id }}__bottom-label {
-      bottom: 32px;
-      font-size: clamp(2.2rem, 12vw, 3.6rem);
+      bottom: 156px;
+      font-size: clamp(2rem, 11vw, 3.2rem);
+      z-index: 6;
     }
   }
 
@@ -1134,7 +1194,7 @@
   <p class="vampire-landing-{{ section.id }}__center-copy">
     <span class="vampire-landing-{{ section.id }}__tel">
       {{ section.settings.center_text }}
-      <span class="vampire-landing-{{ section.id }}__tel-meta">22 MAY 10AM GMT+2</span>
+      <span class="vampire-landing-{{ section.id }}__tel-meta">6 DEC 6PM GMT+1</span>
     </span>
     <span class="vampire-landing-{{ section.id }}__center-main" id="vampire-countdown-{{ section.id }}">
       {{ section.settings.phone_line }}
@@ -1370,8 +1430,8 @@
 
     const countdownEl = document.getElementById('vampire-countdown-' + sectionId);
     if (countdownEl) {
-      // 22 May 2026, 10:00 AM Barcelona time (CEST, UTC+2)
-      const targetTime = Date.UTC(2026, 4, 22, 8, 0, 0);
+      // 6 December 2026, 6:00 PM Barcelona time (CET, UTC+1)
+      const targetTime = Date.UTC(2026, 11, 6, 17, 0, 0);
 
       const updateCountdown = () => {
         const now = Date.now();
@@ -1383,11 +1443,14 @@
         }
 
         const totalSeconds = Math.floor(diff / 1000);
-        const hoursRemaining = Math.floor(totalSeconds / 3600);
+        const daysRemaining = Math.floor(totalSeconds / 86400);
+        const hoursRemaining = Math.floor((totalSeconds % 86400) / 3600);
         const minutesRemaining = Math.floor((totalSeconds % 3600) / 60);
         const secondsRemaining = totalSeconds % 60;
         countdownEl.textContent =
-          hoursRemaining +
+          daysRemaining +
+          'D ' +
+          String(hoursRemaining).padStart(2, '0') +
           'H ' +
           String(minutesRemaining).padStart(2, '0') +
           'M ' +

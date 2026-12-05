@@ -1,0 +1,12 @@
+name = "hoopersoul-stripe-checkout"
+main = "src/index.js"
+compatibility_date = "2025-12-01"
+
+[vars]
+PRODUCT_NAME = "Down Leather Puffa Jacket Dark Brown"
+PRODUCT_AMOUNT_CENTS = "174800"
+PRODUCT_CURRENCY = "eur"
+ALLOWED_ORIGINS = "*"
+
+# Set secret after deploy:
+#   npx wrangler secret put STRIPE_SECRET_KEY
