@@ -38,7 +38,9 @@
     overflow-anchor: none;
   }
 
-  #shopify-section-{{ section.id }}.vsp-about-open .vsp-{{ section.id }}__nav-right .vsp-{{ section.id }}__cta {
+  #shopify-section-{{ section.id }}.vsp-about-open .vsp-{{ section.id }}__nav-right .vsp-{{ section.id }}__cta,
+  #shopify-section-{{ section.id }}.vsp-drawer-open .vsp-{{ section.id }}__nav-right .vsp-{{ section.id }}__cta,
+  #shopify-section-{{ section.id }}.vsp-drawer-open .vsp-{{ section.id }}__nav-back {
     visibility: hidden;
     opacity: 0;
     pointer-events: none;
@@ -396,16 +398,14 @@
 
   .vsp-{{ section.id }}__gallery-item {
     margin: 0;
-    background: #f3f3f3;
-    aspect-ratio: 1 / 1;
+    background: #111;
     overflow: hidden;
   }
 
   .vsp-{{ section.id }}__gallery-item img {
     display: block;
     width: 100%;
-    height: 100%;
-    object-fit: cover;
+    height: auto;
   }
 
   .vsp-{{ section.id }}__buy {
@@ -566,11 +566,22 @@
     color: #fff;
   }
 
+  .vsp-{{ section.id }}__preorder-note {
+    margin: -0.15rem 0 0;
+    font-size: clamp(1.1rem, 1.45vw, 1.35rem);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #05ff00;
+  }
+
   .vsp-{{ section.id }}__buy-links {
     display: flex;
     flex-direction: column;
     gap: 0.65rem;
     align-items: flex-start;
+    width: 100%;
+    max-width: none;
   }
 
   .vsp-{{ section.id }}__buy-link {
@@ -604,6 +615,70 @@
 
   .vsp-{{ section.id }}__details p {
     margin: 0 0 0.75em;
+  }
+
+  .vsp-{{ section.id }}__size-chart-root {
+    display: none;
+    width: 100%;
+    max-width: none;
+    align-self: stretch;
+    margin: 0.35rem 0 0;
+    color: #fff;
+    box-sizing: border-box;
+  }
+
+  .vsp-{{ section.id }}__size-chart-root.is-open {
+    display: block;
+  }
+
+  .vsp-{{ section.id }}__size-chart-note {
+    margin: 0 0 0.65rem;
+    font-size: clamp(1.1rem, 1.45vw, 1.35rem);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    opacity: 0.75;
+  }
+
+  .vsp-{{ section.id }}__size-chart-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    width: 100%;
+  }
+
+  .vsp-{{ section.id }}__size-chart-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.35rem 1rem;
+    margin: 0;
+    width: 100%;
+    font-size: clamp(1.1rem, 1.45vw, 1.35rem);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    line-height: 1.35;
+  }
+
+  .vsp-{{ section.id }}__size-chart-label {
+    margin: 0;
+  }
+
+  .vsp-{{ section.id }}__size-chart-vals {
+    margin: 0;
+    opacity: 0.75;
+  }
+
+  .vsp-{{ section.id }}__buy > .vsp-{{ section.id }}__buy-links,
+  .vsp-{{ section.id }}__buy-links .vsp-{{ section.id }}__size-chart-root,
+  .vsp-{{ section.id }}__buy-links .vsp-{{ section.id }}__details {
+    max-width: none;
+    width: 100%;
   }
 
   .vsp-{{ section.id }}__empty {
@@ -642,15 +717,15 @@
   .vsp-{{ section.id }}__confirm-panel {
     position: relative;
     z-index: 1;
-    width: min(100%, 22rem);
+    width: min(100%, 36rem);
     background: #fff;
     color: #000;
-    padding: clamp(18px, 2.5vw, 28px);
+    padding: clamp(28px, 3vw, 40px);
     box-sizing: border-box;
     display: flex;
     flex-direction: column;
     align-items: stretch;
-    gap: clamp(14px, 2vw, 20px);
+    gap: clamp(18px, 2.2vw, 28px);
   }
 
   .vsp-{{ section.id }}__confirm-close {
@@ -699,7 +774,7 @@
 
   .vsp-{{ section.id }}__confirm-title {
     margin: 0;
-    font-size: clamp(1rem, 1.5vw, 1.15rem);
+    font-size: clamp(1.25rem, 1.8vw, 1.55rem);
     font-weight: 700;
     line-height: 1.2;
     text-transform: uppercase;
@@ -707,15 +782,24 @@
 
   .vsp-{{ section.id }}__confirm-size {
     margin: 0;
-    font-size: clamp(1.15rem, 1.8vw, 1.35rem);
+    font-size: clamp(1.4rem, 2.1vw, 1.7rem);
     font-weight: 700;
     text-transform: uppercase;
   }
 
   .vsp-{{ section.id }}__confirm-price {
     margin: 0;
-    font-size: clamp(1.05rem, 1.6vw, 1.25rem);
+    font-size: clamp(1.3rem, 1.9vw, 1.55rem);
     font-weight: 700;
+  }
+
+  .vsp-{{ section.id }}__confirm-preorder {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    line-height: 1.35;
   }
 
   .vsp-{{ section.id }}__confirm-error {
@@ -732,12 +816,12 @@
 
   .vsp-{{ section.id }}__confirm-submit {
     margin: 0;
-    padding: 0.9rem 1.25rem;
+    padding: 1.05rem 1.4rem;
     border: none;
     background: #000;
     color: #fff;
     font: inherit;
-    font-size: clamp(1.25rem, 1.8vw, 1.55rem);
+    font-size: clamp(1.4rem, 2vw, 1.75rem);
     font-weight: 700;
     text-transform: uppercase;
     cursor: pointer;
@@ -772,6 +856,34 @@
 
     .vsp-{{ section.id }}__gallery-rest {
       gap: 10px;
+    }
+
+    /* Keep confirm popup at original phone size */
+    .vsp-{{ section.id }}__confirm-panel {
+      width: min(100%, 22rem);
+      padding: clamp(18px, 2.5vw, 28px);
+      gap: clamp(14px, 2vw, 20px);
+    }
+
+    .vsp-{{ section.id }}__confirm-title {
+      font-size: clamp(1rem, 1.5vw, 1.15rem);
+    }
+
+    .vsp-{{ section.id }}__confirm-size {
+      font-size: clamp(1.15rem, 1.8vw, 1.35rem);
+    }
+
+    .vsp-{{ section.id }}__confirm-price {
+      font-size: clamp(1.05rem, 1.6vw, 1.25rem);
+    }
+
+    .vsp-{{ section.id }}__confirm-preorder {
+      font-size: 0.95rem;
+    }
+
+    .vsp-{{ section.id }}__confirm-submit {
+      padding: 0.9rem 1.25rem;
+      font-size: clamp(1.25rem, 1.8vw, 1.55rem);
     }
   }
 
@@ -1245,6 +1357,7 @@
     .vsp-{{ section.id }}__title-svg {
       object-fit: fill;
       height: var(--vsp-mobile-title-h);
+      filter: brightness(0) invert(1);
     }
 
     .vsp-{{ section.id }}__spacer {
@@ -1255,6 +1368,30 @@
       height: calc(var(--vsp-mobile-title-h) + var(--vsp-mobile-title-gap));
       min-height: calc(var(--vsp-mobile-title-h) + var(--vsp-mobile-title-gap));
       max-height: calc(var(--vsp-mobile-title-h) + var(--vsp-mobile-title-gap));
+    }
+
+    .vsp-{{ section.id }}__contact-root,
+    .vsp-{{ section.id }}__about-root {
+      grid-template-columns: 1fr;
+      height: 100%;
+      height: 100dvh;
+      min-height: 100dvh;
+      min-height: -webkit-fill-available;
+    }
+
+    .vsp-{{ section.id }}__contact-panel,
+    .vsp-{{ section.id }}__about-panel {
+      grid-column: 1;
+      grid-row: 1;
+      width: 100%;
+      height: 100%;
+      min-height: 100dvh;
+      min-height: -webkit-fill-available;
+    }
+
+    .vsp-{{ section.id }}__contact-scrim,
+    .vsp-{{ section.id }}__about-scrim {
+      display: none;
     }
 
     .vsp-{{ section.id }}__contact-title,
@@ -1298,15 +1435,42 @@
   else
     assign back_href = routes.root_url
   endif
-  assign shop_product = section.settings.featured_product
+  comment
+    Prefer the product page context, then section picker, then first catalog product.
+    So Shopify's default PDP is never needed — this UI always drives the shop.
+  endcomment
+  assign shop_product = product
+  if shop_product == blank
+    assign shop_product = section.settings.featured_product
+  endif
   if shop_product == blank and section.settings.product_collection != blank
     assign shop_product = section.settings.product_collection.products.first
   endif
+  if shop_product == blank and collections.all != blank and collections.all.products.size > 0
+    assign shop_product = collections.all.products.first
+  endif
   assign shop_confirm_image = 'shop-mock-1.jpg' | asset_url
-  if shop_product != blank and shop_product.featured_media
-    assign shop_confirm_image = shop_product.featured_media.preview_image | image_url: width: 1200
+  if shop_product != blank
+    assign shop_confirm_media = shop_product.media | where: 'media_type', 'image' | reverse | first
+    if shop_confirm_media != blank
+      assign shop_confirm_image = shop_confirm_media.preview_image | image_url: width: 1200
+    elsif shop_product.featured_media
+      assign shop_confirm_image = shop_product.featured_media.preview_image | image_url: width: 1200
+    endif
   endif
 -%}
+
+{%- if shop_product != blank -%}
+  {%- assign shop_preload_images = shop_product.media | where: 'media_type', 'image' | reverse -%}
+  {%- for media in shop_preload_images -%}
+    <link
+      rel="preload"
+      as="image"
+      href="{{ media.preview_image | image_url: width: 1600 }}"
+      {%- if forloop.first %} fetchpriority="high"{% endif -%}
+    >
+  {%- endfor -%}
+{%- endif -%}
 
 <section class="vsp-{{ section.id }}" aria-label="{{ section.settings.aria_label | escape }}">
   <div class="vsp-{{ section.id }}__pin">
@@ -1430,32 +1594,27 @@
       <div class="vsp-{{ section.id }}__pdp">
         {%- liquid
           assign mock_imgs = 'shop-mock-1.jpg,shop-mock-2.jpg,shop-mock-3.jpg,shop-mock-4.jpg,shop-mock-1.jpg,shop-mock-2.jpg,shop-mock-3.jpg,shop-mock-4.jpg' | split: ','
-          assign shop_image_count = 0
+          assign shop_images = '' | split: ''
           if shop_product != blank
-            for media in shop_product.media
-              if media.media_type == 'image'
-                assign shop_image_count = shop_image_count | plus: 1
-              endif
-            endfor
+            assign shop_images = shop_product.media | where: 'media_type', 'image' | reverse
           endif
+          assign shop_image_count = shop_images.size
         -%}
 
         <div class="vsp-{{ section.id }}__gallery-first">
           {%- if shop_product != blank and shop_image_count > 0 -%}
-            {%- for media in shop_product.media -%}
-              {%- if media.media_type == 'image' -%}
-                <figure class="vsp-{{ section.id }}__gallery-item">
-                  <img
-                    src="{{ media.preview_image | image_url: width: 1600 }}"
-                    alt="{{ media.alt | default: shop_product.title | escape }}"
-                    width="{{ media.preview_image.width | default: 1400 }}"
-                    height="{{ media.preview_image.height | default: 1400 }}"
-                    loading="eager"
-                  >
-                </figure>
-                {%- break -%}
-              {%- endif -%}
-            {%- endfor -%}
+            {%- assign media = shop_images.first -%}
+            <figure class="vsp-{{ section.id }}__gallery-item">
+              <img
+                src="{{ media.preview_image | image_url: width: 1600 }}"
+                alt="{{ media.alt | default: shop_product.title | escape }}"
+                width="{{ media.preview_image.width | default: 1400 }}"
+                height="{{ media.preview_image.height | default: 1400 }}"
+                loading="eager"
+                decoding="async"
+                fetchpriority="high"
+              >
+            </figure>
           {%- else -%}
             <figure class="vsp-{{ section.id }}__gallery-item">
               <img
@@ -1464,6 +1623,8 @@
                 width="1400"
                 height="1400"
                 loading="eager"
+                decoding="async"
+                fetchpriority="high"
               >
             </figure>
           {%- endif -%}
@@ -1529,7 +1690,8 @@
             {%- endif -%}
           </div>
 
-          <button type="button" class="vsp-{{ section.id }}__add is-disabled" disabled aria-disabled="true" data-label-idle="Select size" data-label-ready="Buy now">Select size</button>
+          <button type="button" class="vsp-{{ section.id }}__add is-disabled" disabled aria-disabled="true" data-label-idle="Select size" data-label-ready="Pre-order">Select size</button>
+          <p class="vsp-{{ section.id }}__preorder-note">Pre-order — ships when ready</p>
 
           {%- liquid
             assign model_note_text = section.settings.model_note
@@ -1537,7 +1699,7 @@
               assign model_note_text = shop_product.metafields.custom.model_note.value | default: shop_product.metafields.custom.model_note
             endif
             if model_note_text == blank
-              assign model_note_text = 'MODEL IS 182CM WEARING SIZE LARGE'
+              assign model_note_text = 'MODEL IS 188CM WEARING SIZE XL'
             endif
             assign details_label_text = section.settings.details_label | default: 'Technical Details'
             assign size_chart_label_text = section.settings.size_chart_label | default: 'Size Chart'
@@ -1565,42 +1727,57 @@
                 <p>Add product description in Shopify to show technical details here.</p>
               {%- endif -%}
             </div>
-            {%- if section.settings.size_chart_link != blank -%}
-              <a
-                class="vsp-{{ section.id }}__buy-link"
-                href="{{ section.settings.size_chart_link }}"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {{- size_chart_label_text | escape -}}
-              </a>
-            {%- else -%}
-              <button type="button" class="vsp-{{ section.id }}__buy-link" disabled aria-disabled="true">
-                {{- size_chart_label_text | escape -}}
-              </button>
-            {%- endif -%}
+            <button
+              type="button"
+              class="vsp-{{ section.id }}__buy-link"
+              data-vsp-toggle-size-chart
+              aria-expanded="false"
+              aria-controls="vsp-size-chart-{{ section.id }}"
+            >
+              {{- size_chart_label_text | escape -}}
+            </button>
+            <div
+              id="vsp-size-chart-{{ section.id }}"
+              class="vsp-{{ section.id }}__size-chart-root"
+              data-vsp-size-chart
+            >
+              <p class="vsp-{{ section.id }}__size-chart-note">All measurements in cm</p>
+              <ul class="vsp-{{ section.id }}__size-chart-list">
+                <li class="vsp-{{ section.id }}__size-chart-row">
+                  <span class="vsp-{{ section.id }}__size-chart-label">Body length</span>
+                  <p class="vsp-{{ section.id }}__size-chart-vals">S 75 · M 77 · L 79 · XL 81</p>
+                </li>
+                <li class="vsp-{{ section.id }}__size-chart-row">
+                  <span class="vsp-{{ section.id }}__size-chart-label">Across chest</span>
+                  <p class="vsp-{{ section.id }}__size-chart-vals">S 60 · M 62 · L 64 · XL 66</p>
+                </li>
+                <li class="vsp-{{ section.id }}__size-chart-row">
+                  <span class="vsp-{{ section.id }}__size-chart-label">Sleeve length</span>
+                  <p class="vsp-{{ section.id }}__size-chart-vals">S 22 · M 23 · L 24 · XL 25</p>
+                </li>
+                <li class="vsp-{{ section.id }}__size-chart-row">
+                  <span class="vsp-{{ section.id }}__size-chart-label">Shoulder</span>
+                  <p class="vsp-{{ section.id }}__size-chart-vals">S 21 · M 22 · L 23 · XL 24</p>
+                </li>
+              </ul>
+            </div>
           </div>
         </aside>
 
         <div class="vsp-{{ section.id }}__gallery-rest">
           {%- if shop_product != blank and shop_image_count > 1 -%}
-            {%- assign skipped_first = false -%}
-            {%- for media in shop_product.media -%}
-              {%- if media.media_type == 'image' -%}
-                {%- unless skipped_first -%}
-                  {%- assign skipped_first = true -%}
-                {%- else -%}
-                  <figure class="vsp-{{ section.id }}__gallery-item">
-                    <img
-                      src="{{ media.preview_image | image_url: width: 1600 }}"
-                      alt="{{ media.alt | default: shop_product.title | escape }}"
-                      width="{{ media.preview_image.width | default: 1400 }}"
-                      height="{{ media.preview_image.height | default: 1400 }}"
-                      loading="lazy"
-                    >
-                  </figure>
-                {%- endunless -%}
-              {%- endif -%}
+            {%- for media in shop_images offset: 1 -%}
+              <figure class="vsp-{{ section.id }}__gallery-item">
+                <img
+                  src="{{ media.preview_image | image_url: width: 1600 }}"
+                  alt="{{ media.alt | default: shop_product.title | escape }}"
+                  width="{{ media.preview_image.width | default: 1400 }}"
+                  height="{{ media.preview_image.height | default: 1400 }}"
+                  loading="eager"
+                  decoding="async"
+                  fetchpriority="low"
+                >
+              </figure>
             {%- endfor -%}
           {%- elsif shop_product == blank -%}
             {%- for mock in mock_imgs offset: 1 -%}
@@ -1610,7 +1787,8 @@
                   alt="Product image {{ forloop.index | plus: 1 }}"
                   width="1400"
                   height="1400"
-                  loading="lazy"
+                  loading="eager"
+                  decoding="async"
                 >
               </figure>
             {%- endfor -%}
@@ -1662,6 +1840,7 @@
             €1,748
           {%- endif -%}
         </p>
+        <p class="vsp-{{ section.id }}__confirm-preorder">Pre-order — not shipped immediately</p>
       </div>
       <p class="vsp-{{ section.id }}__confirm-error" id="vsp-confirm-error-{{ section.id }}" role="alert"></p>
       <button
@@ -1670,7 +1849,7 @@
         id="vsp-confirm-submit-{{ section.id }}"
         data-vsp-confirm-pay
       >
-        Confirm
+        Confirm pre-order
       </button>
     </div>
   </div>
@@ -2061,6 +2240,15 @@
         });
       }
 
+      var sizeChartBtn = qs('[data-vsp-toggle-size-chart]', sectionEl);
+      var sizeChart = qs('[data-vsp-size-chart]', sectionEl);
+      if (sizeChartBtn && sizeChart) {
+        sizeChartBtn.addEventListener('click', function () {
+          var open = sizeChart.classList.toggle('is-open');
+          sizeChartBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+      }
+
       var buyPanel = qs('[data-vsp-buy]', sectionEl);
       var sizeGroup = qs(prefix + '__variants', sectionEl);
       var addBtn = qs(prefix + '__add', sectionEl);
@@ -2080,7 +2268,7 @@
         var active = sizeGroup.querySelector(prefix + '__variant-btn.is-active');
         var hasSize = Boolean(active);
         var idleLabel = addBtn.getAttribute('data-label-idle') || 'Select size';
-        var readyLabel = addBtn.getAttribute('data-label-ready') || 'Buy now';
+        var readyLabel = addBtn.getAttribute('data-label-ready') || 'Pre-order';
         addBtn.disabled = !hasSize;
         addBtn.setAttribute('aria-disabled', hasSize ? 'false' : 'true');
         addBtn.classList.toggle('is-disabled', !hasSize);
@@ -2226,7 +2414,7 @@
           paying = false;
           if (confirmSubmit) {
             confirmSubmit.disabled = false;
-            confirmSubmit.textContent = 'Confirm';
+            confirmSubmit.textContent = 'Confirm pre-order';
           }
           setConfirmError((err && err.message) || 'Could not start checkout.');
         }
@@ -2289,6 +2477,7 @@
       document.body.classList.remove('overflow-hidden');
       if (sectionEl) {
         sectionEl.classList.toggle('vsp-about-open', Boolean(aboutOpen));
+        sectionEl.classList.toggle('vsp-drawer-open', Boolean(contactOpen || aboutOpen));
       }
     }
 
@@ -2473,7 +2662,7 @@
       "type": "text",
       "id": "model_note",
       "label": "Model / fit note",
-      "default": "MODEL IS 182CM WEARING SIZE LARGE",
+      "default": "MODEL IS 188CM WEARING SIZE XL",
       "info": "Used unless the product has metafield custom.model_note."
     },
     {

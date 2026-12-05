@@ -3,6 +3,10 @@
   body:has(#shopify-section-{{ section.id }}) {
     overflow: hidden;
     height: 100%;
+    min-height: 100%;
+    min-height: 100svh;
+    min-height: 100dvh;
+    min-height: -webkit-fill-available;
     overscroll-behavior: none;
     background: #000 !important;
     background-color: #000 !important;
@@ -19,9 +23,10 @@
     margin: 0;
     padding: 0;
     overflow: hidden;
-    height: 100vh;
-    height: 100dvh;
-    max-height: 100dvh;
+    height: 100%;
+    min-height: 100svh;
+    min-height: 100dvh;
+    min-height: -webkit-fill-available;
     background: #000 !important;
   }
 
@@ -30,17 +35,19 @@
     padding: 0;
     max-width: none;
     width: 100%;
-    height: 100vh;
-    height: 100dvh;
-    max-height: 100dvh;
+    height: 100%;
+    min-height: 100svh;
+    min-height: 100dvh;
+    min-height: -webkit-fill-available;
     overflow: hidden;
   }
 
   .vampire-landing-{{ section.id }} {
     position: relative;
     height: 100%;
-    min-height: 0;
-    max-height: 100dvh;
+    min-height: 100svh;
+    min-height: 100dvh;
+    min-height: -webkit-fill-available;
     overflow: hidden;
     background: #000;
     color: #fff;
@@ -48,9 +55,20 @@
     isolation: isolate;
   }
 
+  /* Fixed full-bleed video so it paints behind Safari’s translucent chrome */
   .vampire-landing-{{ section.id }}__video-bg {
-    position: absolute;
-    inset: 0;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: 100%;
+    height: 100lvh;
+    min-height: 100%;
+    min-height: 100svh;
+    min-height: 100dvh;
+    min-height: -webkit-fill-available;
     z-index: 0;
     pointer-events: none;
   }
@@ -58,10 +76,13 @@
   .vampire-landing-{{ section.id }}__video-bg-media {
     position: absolute;
     inset: 0;
+    width: 100%;
+    height: 100%;
     overflow: hidden;
   }
 
-  .vampire-landing-{{ section.id }}__video-bg-media video {
+  .vampire-landing-{{ section.id }}__video-bg-media video,
+  .vampire-landing-{{ section.id }}__video-bg-el {
     position: absolute;
     inset: 0;
     width: 100%;
@@ -78,11 +99,50 @@
     pointer-events: none;
   }
 
+  @media screen and (max-width: 749px) {
+    /* Phone home: locked one-screen layout (no page scroll) */
+    html:has(#shopify-section-{{ section.id }}),
+    body:has(#shopify-section-{{ section.id }}) {
+      height: 100%;
+      height: 100dvh;
+      max-height: 100dvh;
+      overflow: hidden !important;
+      overscroll-behavior: none;
+      touch-action: manipulation;
+    }
+
+    body:has(#shopify-section-{{ section.id }}) #MainContent,
+    #shopify-section-{{ section.id }},
+    .vampire-landing-{{ section.id }} {
+      height: 100%;
+      height: 100dvh;
+      max-height: 100dvh;
+      min-height: 0;
+      overflow: hidden !important;
+      overscroll-behavior: none;
+    }
+
+    .vampire-landing-{{ section.id }}__video-bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      min-height: 100dvh;
+      /* Still paint behind Safari chrome without making the page scroll */
+      min-height: calc(100dvh + env(safe-area-inset-bottom, 0px));
+      bottom: calc(-1 * env(safe-area-inset-bottom, 0px));
+    }
+  }
+
   .vampire-landing-{{ section.id }}__small-copy {
     position: absolute;
     top: 0;
     width: min(34rem, 42vw);
-    font-size: clamp(0.68rem, 0.9vw, 0.95rem);
+    font-size: clamp(0.78rem, 1.05vw, 1.1rem);
     line-height: 1.15;
     letter-spacing: 0.02em;
     text-transform: uppercase;
@@ -96,8 +156,28 @@
   }
 
   .vampire-landing-{{ section.id }}__small-copy--right {
-    right: clamp(5px, 0.9vw, 10px);
+    position: static;
+    width: 100%;
     text-align: right;
+  }
+
+  /* Desktop: dedicated copy on top, contact/about directly under it */
+  .vampire-landing-{{ section.id }}__top-right {
+    position: absolute;
+    top: 0;
+    right: clamp(5px, 0.9vw, 10px);
+    width: min(34rem, 42vw);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0;
+    z-index: 6;
+  }
+
+  @media screen and (min-width: 750px) {
+    .vampire-landing-{{ section.id }}__top-right .vampire-landing-{{ section.id }}__cta {
+      margin-top: -0.45em;
+    }
   }
 
   .vampire-landing-{{ section.id }}__wordmark {
@@ -121,7 +201,7 @@
 
   .vampire-landing-{{ section.id }}__wordmark-logo-wrap {
     position: relative;
-    width: clamp(72px, 6.8vw, 130px);
+    width: clamp(100px, 9.5vw, 175px);
   }
 
   .vampire-landing-{{ section.id }}__wordmark-logo {
@@ -214,16 +294,16 @@
   }
 
   .vampire-landing-{{ section.id }}__cta {
-    position: absolute;
-    right: clamp(5px, 0.9vw, 12px);
-    top: clamp(28px, 3.8vw, 50px);
+    position: static;
     margin: 0;
     font-size: clamp(1.2rem, 2.7vw, 3.2rem);
     line-height: 0.9;
     text-transform: lowercase;
-    z-index: 10002;
+    text-align: right;
   }
 
+  /* Hide triggers while contact or about is open (panels sit above at 9000+) */
+  #shopify-section-{{ section.id }}.vampire-landing-drawer-open .vampire-landing-{{ section.id }}__cta,
   #shopify-section-{{ section.id }}.vampire-landing-about-drawer-open .vampire-landing-{{ section.id }}__cta {
     visibility: hidden;
     opacity: 0;
@@ -284,7 +364,7 @@
 
   .vampire-landing-{{ section.id }}__bottom-label {
     position: absolute;
-    bottom: clamp(34px, 4.5vw, 64px);
+    bottom: clamp(48px, 5.8vw, 78px);
     margin: 0;
     font-size: clamp(2.1rem, 5.7vw, 6.4rem);
     line-height: 0.9;
@@ -299,6 +379,27 @@
 
   .vampire-landing-{{ section.id }}__bottom-label--right {
     right: clamp(5px, 0.9vw, 10px);
+  }
+
+  .vampire-landing-{{ section.id }}__ig {
+    position: absolute;
+    left: 50%;
+    bottom: clamp(48px, 5.8vw, 78px);
+    transform: translateX(-50%);
+    margin: 0;
+    font-size: clamp(2.1rem, 5.7vw, 6.4rem);
+    line-height: 0.9;
+    text-transform: lowercase;
+    font-weight: 900;
+    color: inherit;
+    text-decoration: none;
+    z-index: 6;
+    cursor: pointer;
+  }
+
+  .vampire-landing-{{ section.id }}__ig:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
   }
 
   .vampire-landing-{{ section.id }}__bottom-label-link {
@@ -324,7 +425,7 @@
     bottom: clamp(3px, 0.6vw, 8px);
     width: min(26rem, 34vw);
     margin: 0;
-    font-size: clamp(0.66rem, 0.86vw, 0.92rem);
+    font-size: clamp(0.78rem, 1.05vw, 1.1rem);
     line-height: 1.12;
     letter-spacing: 0.02em;
     text-transform: uppercase;
@@ -363,15 +464,15 @@
 
   @media screen and (max-width: 749px) {
     .vampire-landing-{{ section.id }}__wordmark {
-      top: 48px;
+      top: max(6px, env(safe-area-inset-top, 0px));
     }
 
     .vampire-landing-{{ section.id }}__wordmark-logos {
-      gap: 18px;
+      gap: 14px;
     }
 
     .vampire-landing-{{ section.id }}__wordmark-logo-wrap {
-      width: clamp(54px, 22vw, 96px);
+      width: clamp(74px, 26vw, 112px);
     }
 
     .vampire-landing-{{ section.id }}__wordmark-logo,
@@ -395,39 +496,46 @@
 
     .vampire-landing-{{ section.id }}__small-copy--left {
       display: block;
-      top: calc(48px + clamp(54px, 22vw, 96px) * 706 / 590 - 10px);
+      top: calc(max(6px, env(safe-area-inset-top, 0px)) + clamp(74px, 26vw, 112px) * 706 / 590 - 18px);
       left: 12px;
       right: 12px;
       width: auto;
       max-width: none;
       text-align: left;
-      font-size: clamp(1.2rem, 4.2vw, 1.45rem);
-      line-height: 1.25;
+      font-size: clamp(0.78rem, 2.8vw, 0.95rem);
+      line-height: 1.2;
       z-index: 3;
     }
 
     .vampire-landing-{{ section.id }}__corner-copy--left {
       display: block;
-      bottom: 8px;
+      bottom: calc(6px + env(safe-area-inset-bottom, 0px));
       left: 12px;
       right: 12px;
       width: auto;
       max-width: none;
       text-align: left;
-      font-size: clamp(1.2rem, 4.2vw, 1.45rem);
-      line-height: 1.25;
+      font-size: clamp(0.78rem, 2.8vw, 0.95rem);
+      line-height: 1.2;
       z-index: 5;
     }
 
-    /* Split contact | about under dedicated copy; contact far left */
-    .vampire-landing-{{ section.id }}__cta {
-      top: calc(48px + clamp(54px, 22vw, 96px) * 706 / 590 - 10px + 4.1em);
+    /* Phone: stack becomes the contact/about row under dedicated copy */
+    .vampire-landing-{{ section.id }}__top-right {
+      top: calc(max(6px, env(safe-area-inset-top, 0px)) + clamp(74px, 26vw, 112px) * 706 / 590 - 18px + 3.4em);
       left: 12px;
       right: 12px;
+      width: auto;
+      align-items: stretch;
+      gap: 0;
+    }
+
+    .vampire-landing-{{ section.id }}__cta {
       display: flex;
       justify-content: space-between;
       align-items: baseline;
-      font-size: clamp(1.25rem, 7vw, 2.3rem);
+      text-align: left;
+      font-size: clamp(1.15rem, 6vw, 2rem);
     }
 
     .vampire-landing-{{ section.id }}__cta-about {
@@ -441,15 +549,19 @@
     /* Countdown above bottom dedicated copy; shop above countdown */
     .vampire-landing-{{ section.id }}__center-copy {
       width: calc(100% - 24px);
-      bottom: 96px;
-      font-size: clamp(2.1rem, 9.2vw, 4rem);
+      bottom: calc(46px + env(safe-area-inset-bottom, 0px));
+      font-size: clamp(1.7rem, 7.5vw, 3rem);
       z-index: 4;
     }
 
     .vampire-landing-{{ section.id }}__bottom-label {
-      bottom: 156px;
-      font-size: clamp(2rem, 11vw, 3.2rem);
+      bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+      font-size: clamp(1.7rem, 9vw, 2.6rem);
       z-index: 6;
+    }
+
+    .vampire-landing-{{ section.id }}__ig {
+      display: none;
     }
   }
 
@@ -969,6 +1081,30 @@
   }
 
   @media screen and (max-width: 749px) {
+    .vampire-landing-{{ section.id }}__contact-root,
+    .vampire-landing-{{ section.id }}__about-root {
+      grid-template-columns: 1fr;
+      height: 100%;
+      height: 100dvh;
+      min-height: 100dvh;
+      min-height: -webkit-fill-available;
+    }
+
+    .vampire-landing-{{ section.id }}__contact-panel,
+    .vampire-landing-{{ section.id }}__about-panel {
+      grid-column: 1;
+      grid-row: 1;
+      width: 100%;
+      height: 100%;
+      min-height: 100dvh;
+      min-height: -webkit-fill-available;
+    }
+
+    .vampire-landing-{{ section.id }}__contact-scrim,
+    .vampire-landing-{{ section.id }}__about-scrim {
+      display: none;
+    }
+
     .vampire-landing-{{ section.id }}__contact-title,
     .vampire-landing-{{ section.id }}__about-title,
     .vampire-landing-{{ section.id }}__about-legal-title {
@@ -1070,9 +1206,6 @@
   <p class="vampire-landing-{{ section.id }}__small-copy vampire-landing-{{ section.id }}__small-copy--left">
     {{ section.settings.small_copy }}
   </p>
-  <p class="vampire-landing-{{ section.id }}__small-copy vampire-landing-{{ section.id }}__small-copy--right">
-    {{ section.settings.small_copy }}
-  </p>
 
   <h1 class="vampire-landing-{{ section.id }}__wordmark">
     <span class="vampire-landing-{{ section.id }}__wordmark-logos">
@@ -1163,33 +1296,38 @@
       assign vampire_terms_url = section.settings.legal_terms_url
     endif
   -%}
-  <p class="vampire-landing-{{ section.id }}__cta">
-    <button
-      type="button"
-      class="vampire-landing-{{ section.id }}__cta-contact"
-      id="vampire-contact-trigger-{{ section.id }}"
-      aria-expanded="false"
-      aria-controls="vampire-contact-dialog-{{ section.id }}"
-    >
-      {{- cta_first | default: 'contact' -}}
-    </button>
-    {%- if cta_second != '' -%}
+  <div class="vampire-landing-{{ section.id }}__top-right">
+    <p class="vampire-landing-{{ section.id }}__small-copy vampire-landing-{{ section.id }}__small-copy--right">
+      {{ section.settings.small_copy }}
+    </p>
+    <p class="vampire-landing-{{ section.id }}__cta">
       <button
         type="button"
-        class="vampire-landing-{{ section.id }}__cta-contact vampire-landing-{{ section.id }}__cta-about"
-        id="vampire-about-trigger-{{ section.id }}"
+        class="vampire-landing-{{ section.id }}__cta-contact"
+        id="vampire-contact-trigger-{{ section.id }}"
         aria-expanded="false"
-        aria-controls="vampire-about-dialog-{{ section.id }}"
+        aria-controls="vampire-contact-dialog-{{ section.id }}"
       >
-        {{- cta_second -}}
+        {{- cta_first | default: 'contact' -}}
       </button>
-    {%- endif -%}
-    {%- if cta_tail_joined != '' -%}
-      <span class="vampire-landing-{{ section.id }}__cta-rest">
-        {{ cta_tail_joined }}
-      </span>
-    {%- endif -%}
-  </p>
+      {%- if cta_second != '' -%}
+        <button
+          type="button"
+          class="vampire-landing-{{ section.id }}__cta-contact vampire-landing-{{ section.id }}__cta-about"
+          id="vampire-about-trigger-{{ section.id }}"
+          aria-expanded="false"
+          aria-controls="vampire-about-dialog-{{ section.id }}"
+        >
+          {{- cta_second -}}
+        </button>
+      {%- endif -%}
+      {%- if cta_tail_joined != '' -%}
+        <span class="vampire-landing-{{ section.id }}__cta-rest">
+          {{ cta_tail_joined }}
+        </span>
+      {%- endif -%}
+    </p>
+  </div>
 
   <p class="vampire-landing-{{ section.id }}__center-copy">
     <span class="vampire-landing-{{ section.id }}__tel">
@@ -1209,12 +1347,46 @@
     if vampire_shop_href == blank
       assign vampire_shop_href = '/pages/shop'
     endif
+    assign vampire_preload_product = all_products['the-unknown-t-shirt']
+    if vampire_preload_product == blank and collections.all != blank and collections.all.products.size > 0
+      assign vampire_preload_product = collections.all.products.first
+    endif
   -%}
+  <link rel="prefetch" href="{{ vampire_shop_href }}">
+  {%- if vampire_preload_product != blank -%}
+    {%- assign vampire_preload_images = vampire_preload_product.media | where: 'media_type', 'image' | reverse -%}
+    {%- for media in vampire_preload_images -%}
+      <link
+        rel="preload"
+        as="image"
+        href="{{ media.preview_image | image_url: width: 1600 }}"
+        {%- if forloop.first %} fetchpriority="high"{% endif -%}
+      >
+    {%- endfor -%}
+  {%- endif -%}
   <a
     href="{{ vampire_shop_href }}"
     class="vampire-landing-{{ section.id }}__bottom-label vampire-landing-{{ section.id }}__bottom-label--left vampire-landing-{{ section.id }}__bottom-label-link"
   >
     {{- section.settings.left_bottom_label | escape -}}
+  </a>
+  {%- liquid
+    assign vampire_ig_url = section.settings.instagram_url
+    if vampire_ig_url == blank
+      assign vampire_ig_url = settings.social_instagram_link
+    endif
+    if vampire_ig_url == blank
+      assign vampire_ig_url = 'https://www.instagram.com/hooperssoul/'
+    endif
+    assign vampire_ig_label = section.settings.instagram_label | default: 'instagram'
+  -%}
+  <a
+    href="{{ vampire_ig_url }}"
+    class="vampire-landing-{{ section.id }}__ig"
+    target="_blank"
+    rel="noopener noreferrer"
+  >
+    {{- vampire_ig_label | escape -}}
   </a>
   <a
     href="{{ vampire_shop_href }}"
@@ -1428,6 +1600,26 @@
     const sectionId = '{{ section.id }}';
     const sectionEl = document.getElementById('shopify-section-' + sectionId);
 
+    // Warm shop product images in cache so /pages/shop opens instantly
+    (function preloadShopImages() {
+      var urls = [];
+      {%- if vampire_preload_product != blank -%}
+        {%- assign vampire_preload_images_js = vampire_preload_product.media | where: 'media_type', 'image' | reverse -%}
+        {%- for media in vampire_preload_images_js -%}
+          urls.push({{ media.preview_image | image_url: width: 1600 | json }});
+        {%- endfor -%}
+      {%- endif -%}
+      function warm() {
+        urls.forEach(function (url) {
+          var img = new Image();
+          img.decoding = 'async';
+          img.src = url;
+        });
+      }
+      if ('requestIdleCallback' in window) requestIdleCallback(warm, { timeout: 1200 });
+      else setTimeout(warm, 200);
+    })();
+
     const countdownEl = document.getElementById('vampire-countdown-' + sectionId);
     if (countdownEl) {
       // 6 December 2026, 6:00 PM Barcelona time (CET, UTC+1)
@@ -1508,9 +1700,11 @@
     }
 
     function updateBodyOverflow() {
+      var contactOpen = root && root.classList.contains('is-open');
       var aboutOpen = aboutRoot && aboutRoot.classList.contains('is-open');
       lockPageScroll();
       if (sectionEl) {
+        sectionEl.classList.toggle('vampire-landing-drawer-open', Boolean(contactOpen || aboutOpen));
         sectionEl.classList.toggle('vampire-landing-about-drawer-open', Boolean(aboutOpen));
       }
     }
@@ -1727,6 +1921,18 @@
       "id": "shop_page_url",
       "label": "Shop page URL (optional)",
       "info": "Overrides automatic shop link. If empty, uses the Page with handle shop when it exists, otherwise /pages/shop. Create a Page titled Shop (handle shop); the theme shows the custom shop layout even if that Page still uses the default Page template."
+    },
+    {
+      "type": "text",
+      "id": "instagram_label",
+      "label": "Instagram label (desktop)",
+      "default": "instagram"
+    },
+    {
+      "type": "url",
+      "id": "instagram_url",
+      "label": "Instagram URL (desktop)",
+      "info": "Shown centered between the shop links on desktop only. Falls back to Theme settings → Social media → Instagram, then https://www.instagram.com/hooperssoul/"
     }
   ],
   "presets": [

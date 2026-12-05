@@ -3,7 +3,7 @@ main = "src/index.js"
 compatibility_date = "2025-12-01"
 
 [vars]
-PRODUCT_NAME = "Down Leather Puffa Jacket Dark Brown"
+PRODUCT_NAME = "UNKNOWN"
 PRODUCT_AMOUNT_CENTS = "174800"
 PRODUCT_CURRENCY = "eur"
 ALLOWED_ORIGINS = "*"

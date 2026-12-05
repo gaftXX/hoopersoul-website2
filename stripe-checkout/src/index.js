@@ -1,12 +1,12 @@
 /**
- * Creates a Stripe Checkout Session for the single shop product.
+ * Creates a Stripe Checkout Session for the shop pre-order.
  * Secrets: STRIPE_SECRET_KEY
- * Vars: PRODUCT_NAME, PRODUCT_AMOUNT_CENTS, PRODUCT_CURRENCY, ALLOWED_ORIGINS
+ * Vars: PRODUCT_NAME, PRODUCT_AMOUNT_CENTS, PRODUCT_CURRENCY, STRIPE_PRICE_ID, ALLOWED_ORIGINS
  */
 
-const DEFAULT_AMOUNT = 174800; // €1,748.00
+const DEFAULT_AMOUNT = 174800; // €1,748.00 fallback only
 const DEFAULT_CURRENCY = 'eur';
-const DEFAULT_NAME = 'Down Leather Puffa Jacket Dark Brown';
+const DEFAULT_NAME = 'Unknown Tshirt';
 
 function corsHeaders(origin, allowed) {
   const ok =
@@ -30,6 +30,43 @@ function json(body, status, headers) {
       ...headers,
     },
   });
+}
+
+async function stripeGet(path, env) {
+  const res = await fetch(`https://api.stripe.com/v1${path}`, {
+    headers: {
+      Authorization: `Bearer ${env.STRIPE_SECRET_KEY}`,
+    },
+  });
+  return res.json().catch(() => null);
+}
+
+async function resolvePriceId(env, productName) {
+  if (env.STRIPE_PRICE_ID) return String(env.STRIPE_PRICE_ID).trim();
+
+  const query = encodeURIComponent(`active:'true' AND name~"${productName}"`);
+  const search = await stripeGet(`/products/search?query=${query}&limit=5`, env);
+  const products = Array.isArray(search?.data) ? search.data : [];
+  const exact =
+    products.find((p) => String(p.name || '').toLowerCase() === productName.toLowerCase()) ||
+    products[0];
+
+  if (exact?.default_price) {
+    return typeof exact.default_price === 'string'
+      ? exact.default_price
+      : exact.default_price.id;
+  }
+
+  if (exact?.id) {
+    const prices = await stripeGet(
+      `/prices?product=${encodeURIComponent(exact.id)}&active=true&limit=5`,
+      env
+    );
+    const price = Array.isArray(prices?.data) ? prices.data[0] : null;
+    if (price?.id) return price.id;
+  }
+
+  return null;
 }
 
 export default {
@@ -69,7 +106,8 @@ export default {
       return json({ error: 'Size is required' }, 400, headers);
     }
 
-    const title = String(payload.title || env.PRODUCT_NAME || DEFAULT_NAME).trim();
+    const catalogName = String(env.PRODUCT_NAME || DEFAULT_NAME).trim();
+    const title = String(payload.title || catalogName).trim();
     const amount = Number(env.PRODUCT_AMOUNT_CENTS || DEFAULT_AMOUNT);
     const currency = String(env.PRODUCT_CURRENCY || DEFAULT_CURRENCY).toLowerCase();
     const successUrl =
@@ -81,21 +119,36 @@ export default {
 
     const params = new URLSearchParams();
     params.set('mode', 'payment');
+    params.set('allowed_payment_method_types[0]', 'card');
     params.set('success_url', successUrl);
     params.set('cancel_url', cancelUrl);
     params.set('client_reference_id', size);
     params.set('metadata[size]', size);
+    params.set('metadata[product]', catalogName);
     if (payload.variantId) params.set('metadata[variantId]', String(payload.variantId));
     params.set('line_items[0][quantity]', '1');
-    params.set('line_items[0][price_data][currency]', currency);
-    params.set('line_items[0][price_data][unit_amount]', String(Math.round(amount)));
+
+    const priceId = await resolvePriceId(env, catalogName);
+    if (priceId) {
+      params.set('line_items[0][price]', priceId);
+    } else {
+      // Fallback only if the catalog product/price can't be found
+      params.set('line_items[0][price_data][currency]', currency);
+      params.set('line_items[0][price_data][unit_amount]', String(Math.round(amount)));
+      params.set(
+        'line_items[0][price_data][product_data][name]',
+        `${catalogName} — ${size}`
+      );
+      params.set(
+        'line_items[0][price_data][product_data][description]',
+        `Size ${size} · Pre-order`
+      );
+    }
+
+    // Keep size visible on the Checkout page even when using a catalog price
     params.set(
-      'line_items[0][price_data][product_data][name]',
-      `${title} — ${size}`
-    );
-    params.set(
-      'line_items[0][price_data][product_data][description]',
-      `Size ${size}`
+      'custom_text[submit][message]',
+      `Pre-order · Size ${size} · ${title}`
     );
 
     const stripeRes = await fetch('https://api.stripe.com/v1/checkout/sessions', {
