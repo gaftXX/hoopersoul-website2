@@ -1450,18 +1450,13 @@
     assign shop_product = collections.all.products.first
   endif
   assign shop_confirm_image = 'shop-mock-1.jpg' | asset_url
-  if shop_product != blank
-    assign shop_confirm_media = shop_product.media | where: 'media_type', 'image' | reverse | first
-    if shop_confirm_media != blank
-      assign shop_confirm_image = shop_confirm_media.preview_image | image_url: width: 1200
-    elsif shop_product.featured_media
-      assign shop_confirm_image = shop_product.featured_media.preview_image | image_url: width: 1200
-    endif
+  if shop_product != blank and shop_product.featured_media
+    assign shop_confirm_image = shop_product.featured_media.preview_image | image_url: width: 1200
   endif
 -%}
 
 {%- if shop_product != blank -%}
-  {%- assign shop_preload_images = shop_product.media | where: 'media_type', 'image' | reverse -%}
+  {%- assign shop_preload_images = shop_product.media | where: 'media_type', 'image' -%}
   {%- for media in shop_preload_images -%}
     <link
       rel="preload"
@@ -1596,7 +1591,7 @@
           assign mock_imgs = 'shop-mock-1.jpg,shop-mock-2.jpg,shop-mock-3.jpg,shop-mock-4.jpg,shop-mock-1.jpg,shop-mock-2.jpg,shop-mock-3.jpg,shop-mock-4.jpg' | split: ','
           assign shop_images = '' | split: ''
           if shop_product != blank
-            assign shop_images = shop_product.media | where: 'media_type', 'image' | reverse
+            assign shop_images = shop_product.media | where: 'media_type', 'image'
           endif
           assign shop_image_count = shop_images.size
         -%}
@@ -1635,10 +1630,11 @@
           data-vsp-buy
           data-confirm-image="{{ shop_confirm_image | escape }}"
           data-product-title="{% if shop_product != blank %}{{ shop_product.title | escape }}{% else %}DOWN LEATHER PUFFA JACKET DARK BROWN{% endif %}"
-          data-product-price="{% if shop_product != blank %}{{ shop_product.price | money }}{% else %}€1,748{% endif %}"
+          data-product-price="{% if shop_product != blank %}{{ shop_product.price | money }}{% else %}€59.99{% endif %}"
           data-cart-add="{{ routes.cart_add_url }}.js"
           data-cart-clear="{{ routes.cart_clear_url }}.js"
           data-checkout="{{ routes.root_url }}checkout"
+          data-drop-at="2020-01-01T00:00:00.000Z"
           {% if section.settings.stripe_checkout_endpoint != blank %}
             data-stripe-endpoint="{{ section.settings.stripe_checkout_endpoint | escape }}"
           {% endif %}
@@ -1655,7 +1651,7 @@
               {%- if shop_product != blank -%}
                 {{- shop_product.price | money -}}
               {%- else -%}
-                €1,748
+                €59.99
               {%- endif -%}
             </p>
           </div>
@@ -1690,21 +1686,39 @@
             {%- endif -%}
           </div>
 
-          <button type="button" class="vsp-{{ section.id }}__add is-disabled" disabled aria-disabled="true" data-label-idle="Select size" data-label-ready="Pre-order">Select size</button>
-          <p class="vsp-{{ section.id }}__preorder-note">Pre-order — ships when ready</p>
+          <button
+            type="button"
+            class="vsp-{{ section.id }}__add is-disabled"
+            disabled
+            aria-disabled="true"
+            data-label-idle="Select size"
+            data-label-ready="Pre-order"
+            data-label-locked="Opens 6 DEC 6PM"
+          >
+            Opens 6 DEC 6PM
+          </button>
+          <p class="vsp-{{ section.id }}__preorder-note" data-vsp-preorder-note>
+            Pre-order opens 6 DEC 6PM GMT+1 — ships when ready
+          </p>
 
           {%- liquid
-            assign model_note_text = section.settings.model_note
-            if shop_product != blank and shop_product.metafields.custom.model_note != blank
-              assign model_note_text = shop_product.metafields.custom.model_note.value | default: shop_product.metafields.custom.model_note
+            assign model_note_text = ''
+            if shop_product != blank
+              if shop_product.metafields.custom.model_note != blank
+                assign model_note_text = shop_product.metafields.custom.model_note.value | default: shop_product.metafields.custom.model_note
+              elsif shop_product.metafields.descriptors.subtitle != blank
+                assign model_note_text = shop_product.metafields.descriptors.subtitle.value | default: shop_product.metafields.descriptors.subtitle
+              endif
             endif
             if model_note_text == blank
-              assign model_note_text = 'MODEL IS 188CM WEARING SIZE XL'
+              assign model_note_text = section.settings.model_note
             endif
             assign details_label_text = section.settings.details_label | default: 'Technical Details'
             assign size_chart_label_text = section.settings.size_chart_label | default: 'Size Chart'
           -%}
-          <p class="vsp-{{ section.id }}__model-note">{{ model_note_text | escape }}</p>
+          {%- if model_note_text != blank -%}
+            <p class="vsp-{{ section.id }}__model-note">{{ model_note_text | escape }}</p>
+          {%- endif -%}
 
           <div class="vsp-{{ section.id }}__buy-links">
             <button
@@ -1837,7 +1851,7 @@
           {%- if shop_product != blank -%}
             {{- shop_product.price | money -}}
           {%- else -%}
-            €1,748
+            €59.99
           {%- endif -%}
         </p>
         <p class="vsp-{{ section.id }}__confirm-preorder">Pre-order — not shipped immediately</p>
@@ -2262,17 +2276,34 @@
       var selectedVariantId = null;
       var selectedSizeLabel = '';
       var paying = false;
+      var preorderNote = qs('[data-vsp-preorder-note]', sectionEl);
+      // Match landing countdown: 6 Dec 2026, 6:00 PM GMT+1
+      var dropAtMs = Date.parse((buyPanel && buyPanel.getAttribute('data-drop-at')) || '2026-12-06T17:00:00.000Z');
+      if (!Number.isFinite(dropAtMs)) dropAtMs = Date.UTC(2026, 11, 6, 17, 0, 0);
+
+      function isDropLive() {
+        return Date.now() >= dropAtMs;
+      }
 
       function syncAddEnabled() {
         if (!addBtn || !sizeGroup) return;
         var active = sizeGroup.querySelector(prefix + '__variant-btn.is-active');
         var hasSize = Boolean(active);
+        var live = isDropLive();
         var idleLabel = addBtn.getAttribute('data-label-idle') || 'Select size';
         var readyLabel = addBtn.getAttribute('data-label-ready') || 'Pre-order';
-        addBtn.disabled = !hasSize;
-        addBtn.setAttribute('aria-disabled', hasSize ? 'false' : 'true');
-        addBtn.classList.toggle('is-disabled', !hasSize);
-        addBtn.textContent = hasSize ? readyLabel : idleLabel;
+        var lockedLabel = addBtn.getAttribute('data-label-locked') || 'Opens 6 DEC 6PM';
+        var canBuy = live && hasSize;
+        addBtn.disabled = !canBuy;
+        addBtn.setAttribute('aria-disabled', canBuy ? 'false' : 'true');
+        addBtn.classList.toggle('is-disabled', !canBuy);
+        if (!live) addBtn.textContent = lockedLabel;
+        else addBtn.textContent = hasSize ? readyLabel : idleLabel;
+        if (preorderNote) {
+          preorderNote.textContent = live
+            ? 'Pre-order — ships when ready'
+            : 'Pre-order opens 6 DEC 6PM GMT+1 — ships when ready';
+        }
         if (active) {
           selectedVariantId = active.getAttribute('data-variant-id') || null;
           selectedSizeLabel = active.getAttribute('data-size-label') || active.textContent.trim();
@@ -2294,6 +2325,10 @@
       }
 
       function openConfirm() {
+        if (!isDropLive()) {
+          syncAddEnabled();
+          return;
+        }
         if (!confirmRoot || !selectedSizeLabel) return;
         if (confirmImg && buyPanel) {
           confirmImg.src = buyPanel.getAttribute('data-confirm-image') || confirmImg.src;
@@ -2348,6 +2383,10 @@
 
       async function startCheckout() {
         if (paying) return;
+        if (!isDropLive()) {
+          setConfirmError('Pre-order opens 6 DEC 6PM GMT+1.');
+          return;
+        }
         setConfirmError('');
         var payUrl = checkoutUrl();
         var stripeEndpoint = buyPanel && buyPanel.getAttribute('data-stripe-endpoint');
@@ -2460,6 +2499,7 @@
       };
 
       syncAddEnabled();
+      setInterval(syncAddEnabled, 1000);
     })();
 
     const root = document.getElementById('vsp-contact-dialog-' + sectionId);
@@ -2661,9 +2701,8 @@
     {
       "type": "text",
       "id": "model_note",
-      "label": "Model / fit note",
-      "default": "MODEL IS 188CM WEARING SIZE XL",
-      "info": "Used unless the product has metafield custom.model_note."
+      "label": "Model / fit note fallback",
+      "info": "Prefer product metafield custom.model_note (or descriptors.subtitle) in Shopify admin. This is only used if those are empty."
     },
     {
       "type": "text",

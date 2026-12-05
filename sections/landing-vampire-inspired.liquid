@@ -151,7 +151,8 @@
   }
 
   .vampire-landing-{{ section.id }}__small-copy--left {
-    left: clamp(5px, 0.9vw, 10px);
+    position: static;
+    width: 100%;
     text-align: left;
   }
 
@@ -159,6 +160,19 @@
     position: static;
     width: 100%;
     text-align: right;
+  }
+
+  /* Desktop: dedicated copy on top, Instagram under it (mirrors contact/about) */
+  .vampire-landing-{{ section.id }}__top-left {
+    position: absolute;
+    top: 0;
+    left: clamp(5px, 0.9vw, 10px);
+    width: min(34rem, 42vw);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+    z-index: 6;
   }
 
   /* Desktop: dedicated copy on top, contact/about directly under it */
@@ -175,6 +189,7 @@
   }
 
   @media screen and (min-width: 750px) {
+    .vampire-landing-{{ section.id }}__top-left .vampire-landing-{{ section.id }}__ig,
     .vampire-landing-{{ section.id }}__top-right .vampire-landing-{{ section.id }}__cta {
       margin-top: -0.45em;
     }
@@ -382,18 +397,15 @@
   }
 
   .vampire-landing-{{ section.id }}__ig {
-    position: absolute;
-    left: 50%;
-    bottom: clamp(48px, 5.8vw, 78px);
-    transform: translateX(-50%);
+    position: static;
     margin: 0;
-    font-size: clamp(2.1rem, 5.7vw, 6.4rem);
+    font-size: clamp(1.2rem, 2.7vw, 3.2rem);
     line-height: 0.9;
     text-transform: lowercase;
-    font-weight: 900;
+    font-weight: inherit;
     color: inherit;
     text-decoration: none;
-    z-index: 6;
+    text-align: left;
     cursor: pointer;
   }
 
@@ -494,17 +506,21 @@
       display: none;
     }
 
-    .vampire-landing-{{ section.id }}__small-copy--left {
-      display: block;
-      top: calc(max(6px, env(safe-area-inset-top, 0px)) + clamp(74px, 26vw, 112px) * 706 / 590 - 18px);
+    .vampire-landing-{{ section.id }}__top-left {
+      top: calc(max(6px, env(safe-area-inset-top, 0px)) + clamp(74px, 26vw, 112px) * 706 / 590 - 4px);
       left: 12px;
       right: 12px;
+      width: auto;
+      align-items: stretch;
+    }
+
+    .vampire-landing-{{ section.id }}__small-copy--left {
+      display: block;
       width: auto;
       max-width: none;
       text-align: left;
       font-size: clamp(0.78rem, 2.8vw, 0.95rem);
       line-height: 1.2;
-      z-index: 3;
     }
 
     .vampire-landing-{{ section.id }}__corner-copy--left {
@@ -520,21 +536,28 @@
       z-index: 5;
     }
 
-    /* Phone: stack becomes the contact/about row under dedicated copy */
+    /* Phone: Instagram under dedicated; contact/about together under that */
+    .vampire-landing-{{ section.id }}__ig {
+      display: inline-block;
+      font-size: clamp(1.15rem, 6vw, 2rem);
+      margin-top: 0.15em;
+    }
+
     .vampire-landing-{{ section.id }}__top-right {
-      top: calc(max(6px, env(safe-area-inset-top, 0px)) + clamp(74px, 26vw, 112px) * 706 / 590 - 18px + 3.4em);
-      left: 12px;
+      top: calc(max(6px, env(safe-area-inset-top, 0px)) + clamp(74px, 26vw, 112px) * 706 / 590 - 4px + 5.6em);
+      left: auto;
       right: 12px;
       width: auto;
-      align-items: stretch;
+      align-items: flex-end;
       gap: 0;
     }
 
     .vampire-landing-{{ section.id }}__cta {
       display: flex;
-      justify-content: space-between;
+      justify-content: flex-end;
       align-items: baseline;
-      text-align: left;
+      column-gap: 0.18em;
+      text-align: right;
       font-size: clamp(1.15rem, 6vw, 2rem);
     }
 
@@ -549,19 +572,15 @@
     /* Countdown above bottom dedicated copy; shop above countdown */
     .vampire-landing-{{ section.id }}__center-copy {
       width: calc(100% - 24px);
-      bottom: calc(46px + env(safe-area-inset-bottom, 0px));
+      bottom: calc(6.2rem + env(safe-area-inset-bottom, 0px));
       font-size: clamp(1.7rem, 7.5vw, 3rem);
       z-index: 4;
     }
 
     .vampire-landing-{{ section.id }}__bottom-label {
-      bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+      bottom: calc(10rem + env(safe-area-inset-bottom, 0px));
       font-size: clamp(1.7rem, 9vw, 2.6rem);
       z-index: 6;
-    }
-
-    .vampire-landing-{{ section.id }}__ig {
-      display: none;
     }
   }
 
@@ -589,11 +608,11 @@
   }
 
   .vampire-landing-{{ section.id }}__cta-rest {
-    margin-inline-start: 0.35em;
+    margin-inline-start: 0.18em;
   }
 
   .vampire-landing-{{ section.id }}__cta-about {
-    margin-inline-start: 0.35em;
+    margin-inline-start: 0.18em;
   }
 
   .vampire-landing-{{ section.id }}__contact-root {
@@ -1203,9 +1222,20 @@
     </div>
   {%- endif -%}
 
-  <p class="vampire-landing-{{ section.id }}__small-copy vampire-landing-{{ section.id }}__small-copy--left">
-    {{ section.settings.small_copy }}
-  </p>
+  {%- assign vampire_ig_label = section.settings.instagram_label | default: 'instagram' -%}
+  <div class="vampire-landing-{{ section.id }}__top-left">
+    <p class="vampire-landing-{{ section.id }}__small-copy vampire-landing-{{ section.id }}__small-copy--left">
+      {{ section.settings.small_copy }}
+    </p>
+    <a
+      href="https://www.instagram.com/hooperssoul/"
+      class="vampire-landing-{{ section.id }}__ig"
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      {{- vampire_ig_label | escape -}}
+    </a>
+  </div>
 
   <h1 class="vampire-landing-{{ section.id }}__wordmark">
     <span class="vampire-landing-{{ section.id }}__wordmark-logos">
@@ -1354,7 +1384,7 @@
   -%}
   <link rel="prefetch" href="{{ vampire_shop_href }}">
   {%- if vampire_preload_product != blank -%}
-    {%- assign vampire_preload_images = vampire_preload_product.media | where: 'media_type', 'image' | reverse -%}
+    {%- assign vampire_preload_images = vampire_preload_product.media | where: 'media_type', 'image' -%}
     {%- for media in vampire_preload_images -%}
       <link
         rel="preload"
@@ -1369,24 +1399,6 @@
     class="vampire-landing-{{ section.id }}__bottom-label vampire-landing-{{ section.id }}__bottom-label--left vampire-landing-{{ section.id }}__bottom-label-link"
   >
     {{- section.settings.left_bottom_label | escape -}}
-  </a>
-  {%- liquid
-    assign vampire_ig_url = section.settings.instagram_url
-    if vampire_ig_url == blank
-      assign vampire_ig_url = settings.social_instagram_link
-    endif
-    if vampire_ig_url == blank
-      assign vampire_ig_url = 'https://www.instagram.com/hooperssoul/'
-    endif
-    assign vampire_ig_label = section.settings.instagram_label | default: 'instagram'
-  -%}
-  <a
-    href="{{ vampire_ig_url }}"
-    class="vampire-landing-{{ section.id }}__ig"
-    target="_blank"
-    rel="noopener noreferrer"
-  >
-    {{- vampire_ig_label | escape -}}
   </a>
   <a
     href="{{ vampire_shop_href }}"
@@ -1604,7 +1616,7 @@
     (function preloadShopImages() {
       var urls = [];
       {%- if vampire_preload_product != blank -%}
-        {%- assign vampire_preload_images_js = vampire_preload_product.media | where: 'media_type', 'image' | reverse -%}
+        {%- assign vampire_preload_images_js = vampire_preload_product.media | where: 'media_type', 'image' -%}
         {%- for media in vampire_preload_images_js -%}
           urls.push({{ media.preview_image | image_url: width: 1600 | json }});
         {%- endfor -%}

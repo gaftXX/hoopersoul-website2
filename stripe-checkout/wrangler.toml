@@ -4,9 +4,10 @@ compatibility_date = "2025-12-01"
 
 [vars]
 PRODUCT_NAME = "UNKNOWN"
-PRODUCT_AMOUNT_CENTS = "174800"
+PRODUCT_AMOUNT_CENTS = "5999"
 PRODUCT_CURRENCY = "eur"
 ALLOWED_ORIGINS = "*"
+DROP_AT = "2020-01-01T00:00:00.000Z"
 
 # Set secret after deploy:
 #   npx wrangler secret put STRIPE_SECRET_KEY

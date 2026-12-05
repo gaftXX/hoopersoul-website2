@@ -4,7 +4,7 @@
  * Vars: PRODUCT_NAME, PRODUCT_AMOUNT_CENTS, PRODUCT_CURRENCY, STRIPE_PRICE_ID, ALLOWED_ORIGINS
  */
 
-const DEFAULT_AMOUNT = 174800; // €1,748.00 fallback only
+const DEFAULT_AMOUNT = 5999; // €59.99
 const DEFAULT_CURRENCY = 'eur';
 const DEFAULT_NAME = 'Unknown Tshirt';
 
@@ -41,8 +41,8 @@ async function stripeGet(path, env) {
   return res.json().catch(() => null);
 }
 
-async function resolvePriceId(env, productName) {
-  if (env.STRIPE_PRICE_ID) return String(env.STRIPE_PRICE_ID).trim();
+async function resolveProductId(env, productName) {
+  if (env.STRIPE_PRODUCT_ID) return String(env.STRIPE_PRODUCT_ID).trim();
 
   const query = encodeURIComponent(`active:'true' AND name~"${productName}"`);
   const search = await stripeGet(`/products/search?query=${query}&limit=5`, env);
@@ -51,22 +51,7 @@ async function resolvePriceId(env, productName) {
     products.find((p) => String(p.name || '').toLowerCase() === productName.toLowerCase()) ||
     products[0];
 
-  if (exact?.default_price) {
-    return typeof exact.default_price === 'string'
-      ? exact.default_price
-      : exact.default_price.id;
-  }
-
-  if (exact?.id) {
-    const prices = await stripeGet(
-      `/prices?product=${encodeURIComponent(exact.id)}&active=true&limit=5`,
-      env
-    );
-    const price = Array.isArray(prices?.data) ? prices.data[0] : null;
-    if (price?.id) return price.id;
-  }
-
-  return null;
+  return exact?.id || null;
 }
 
 export default {
@@ -101,6 +86,16 @@ export default {
       return json({ error: 'Invalid JSON body' }, 400, headers);
     }
 
+    // Match landing/shop countdown: 6 Dec 2026, 6:00 PM GMT+1
+    const DROP_AT_MS = Date.parse(env.DROP_AT || '2026-12-06T17:00:00.000Z');
+    if (Number.isFinite(DROP_AT_MS) && Date.now() < DROP_AT_MS) {
+      return json(
+        { error: 'Pre-order opens 6 DEC 6PM GMT+1.' },
+        403,
+        headers
+      );
+    }
+
     const size = String(payload.size || '').trim();
     if (!size) {
       return json({ error: 'Size is required' }, 400, headers);
@@ -120,6 +115,29 @@ export default {
     const params = new URLSearchParams();
     params.set('mode', 'payment');
     params.set('allowed_payment_method_types[0]', 'card');
+    params.set('billing_address_collection', 'required');
+    // All Stripe-supported shipping countries (excludes Stripe-blocked codes)
+    const shipCountries = [
+      'AC', 'AD', 'AE', 'AF', 'AG', 'AI', 'AL', 'AM', 'AO', 'AQ', 'AR', 'AT', 'AU', 'AW', 'AX', 'AZ',
+      'BA', 'BB', 'BD', 'BE', 'BF', 'BG', 'BH', 'BI', 'BJ', 'BL', 'BM', 'BN', 'BO', 'BQ', 'BR', 'BS',
+      'BT', 'BV', 'BW', 'BY', 'BZ', 'CA', 'CD', 'CF', 'CG', 'CH', 'CI', 'CK', 'CL', 'CM', 'CN', 'CO',
+      'CR', 'CV', 'CW', 'CY', 'CZ', 'DE', 'DJ', 'DK', 'DM', 'DO', 'DZ', 'EC', 'EE', 'EG', 'EH', 'ER',
+      'ES', 'ET', 'FI', 'FJ', 'FK', 'FO', 'FR', 'GA', 'GB', 'GD', 'GE', 'GF', 'GG', 'GH', 'GI', 'GL',
+      'GM', 'GN', 'GP', 'GQ', 'GR', 'GS', 'GT', 'GU', 'GW', 'GY', 'HK', 'HN', 'HR', 'HT', 'HU', 'ID',
+      'IE', 'IL', 'IM', 'IN', 'IO', 'IQ', 'IS', 'IT', 'JE', 'JM', 'JO', 'JP', 'KE', 'KG', 'KH', 'KI',
+      'KM', 'KN', 'KR', 'KW', 'KY', 'KZ', 'LA', 'LB', 'LC', 'LI', 'LK', 'LR', 'LS', 'LT', 'LU', 'LV',
+      'LY', 'MA', 'MC', 'MD', 'ME', 'MF', 'MG', 'MK', 'ML', 'MM', 'MN', 'MO', 'MQ', 'MR', 'MS', 'MT',
+      'MU', 'MV', 'MW', 'MX', 'MY', 'MZ', 'NA', 'NC', 'NE', 'NG', 'NI', 'NL', 'NO', 'NP', 'NR', 'NU',
+      'NZ', 'OM', 'PA', 'PE', 'PF', 'PG', 'PH', 'PK', 'PL', 'PM', 'PN', 'PR', 'PS', 'PT', 'PY', 'QA',
+      'RE', 'RO', 'RS', 'RU', 'RW', 'SA', 'SB', 'SC', 'SD', 'SE', 'SG', 'SH', 'SI', 'SJ', 'SK', 'SL',
+      'SM', 'SN', 'SO', 'SR', 'SS', 'ST', 'SV', 'SX', 'SZ', 'TA', 'TC', 'TD', 'TF', 'TG', 'TH', 'TJ',
+      'TK', 'TL', 'TM', 'TN', 'TO', 'TR', 'TT', 'TV', 'TW', 'TZ', 'UA', 'UG', 'US', 'UY', 'UZ', 'VA',
+      'VC', 'VE', 'VG', 'VN', 'VU', 'WF', 'WS', 'XK', 'YE', 'YT', 'ZA', 'ZM', 'ZW', 'ZZ'
+    ];
+    shipCountries.forEach((code, i) => {
+      params.set(`shipping_address_collection[allowed_countries][${i}]`, code);
+    });
+    params.set('phone_number_collection[enabled]', 'true');
     params.set('success_url', successUrl);
     params.set('cancel_url', cancelUrl);
     params.set('client_reference_id', size);
@@ -128,16 +146,16 @@ export default {
     if (payload.variantId) params.set('metadata[variantId]', String(payload.variantId));
     params.set('line_items[0][quantity]', '1');
 
-    const priceId = await resolvePriceId(env, catalogName);
-    if (priceId) {
-      params.set('line_items[0][price]', priceId);
+    // Always charge PRODUCT_AMOUNT_CENTS (€59.99) — do not reuse old Stripe catalog prices
+    params.set('line_items[0][price_data][currency]', currency);
+    params.set('line_items[0][price_data][unit_amount]', String(Math.round(amount)));
+    const productId = await resolveProductId(env, catalogName);
+    if (productId) {
+      params.set('line_items[0][price_data][product]', productId);
     } else {
-      // Fallback only if the catalog product/price can't be found
-      params.set('line_items[0][price_data][currency]', currency);
-      params.set('line_items[0][price_data][unit_amount]', String(Math.round(amount)));
       params.set(
         'line_items[0][price_data][product_data][name]',
-        `${catalogName} — ${size}`
+        `${title} — ${size}`
       );
       params.set(
         'line_items[0][price_data][product_data][description]',
@@ -145,7 +163,6 @@ export default {
       );
     }
 
-    // Keep size visible on the Checkout page even when using a catalog price
     params.set(
       'custom_text[submit][message]',
       `Pre-order · Size ${size} · ${title}`
