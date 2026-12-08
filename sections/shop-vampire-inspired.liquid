@@ -1634,7 +1634,7 @@
           data-cart-add="{{ routes.cart_add_url }}.js"
           data-cart-clear="{{ routes.cart_clear_url }}.js"
           data-checkout="{{ routes.root_url }}checkout"
-          data-drop-at="2020-01-01T00:00:00.000Z"
+          data-drop-at="2026-12-06T17:00:00.000Z"
           {% if section.settings.stripe_checkout_endpoint != blank %}
             data-stripe-endpoint="{{ section.settings.stripe_checkout_endpoint | escape }}"
           {% endif %}
@@ -1706,6 +1706,8 @@
             if shop_product != blank
               if shop_product.metafields.custom.model_note != blank
                 assign model_note_text = shop_product.metafields.custom.model_note.value | default: shop_product.metafields.custom.model_note
+              elsif shop_product.metafields.custom.custom_model_note != blank
+                assign model_note_text = shop_product.metafields.custom.custom_model_note.value | default: shop_product.metafields.custom.custom_model_note
               elsif shop_product.metafields.descriptors.subtitle != blank
                 assign model_note_text = shop_product.metafields.descriptors.subtitle.value | default: shop_product.metafields.descriptors.subtitle
               endif
@@ -1714,7 +1716,12 @@
               assign model_note_text = section.settings.model_note
             endif
             assign details_label_text = section.settings.details_label | default: 'Technical Details'
+            assign care_label_text = section.settings.care_label | default: 'Care Instructions'
             assign size_chart_label_text = section.settings.size_chart_label | default: 'Size Chart'
+            assign care_metafield = blank
+            if shop_product != blank
+              assign care_metafield = shop_product.metafields.custom.care_instructions
+            endif
           -%}
           {%- if model_note_text != blank -%}
             <p class="vsp-{{ section.id }}__model-note">{{ model_note_text | escape }}</p>
@@ -1739,6 +1746,28 @@
                 {{ shop_product.description }}
               {%- else -%}
                 <p>Add product description in Shopify to show technical details here.</p>
+              {%- endif -%}
+            </div>
+            <button
+              type="button"
+              class="vsp-{{ section.id }}__buy-link"
+              data-vsp-toggle-care
+              aria-expanded="false"
+              aria-controls="vsp-care-{{ section.id }}"
+            >
+              {{- care_label_text | escape -}}
+            </button>
+            <div
+              class="vsp-{{ section.id }}__details"
+              id="vsp-care-{{ section.id }}"
+              data-vsp-care
+            >
+              {%- if care_metafield != blank -%}
+                {{ care_metafield | metafield_tag }}
+              {%- elsif section.settings.care_instructions != blank -%}
+                {{ section.settings.care_instructions }}
+              {%- else -%}
+                <p>Add care instructions in Shopify to show them here.</p>
               {%- endif -%}
             </div>
             <button
@@ -2254,6 +2283,15 @@
         });
       }
 
+      var careBtn = qs('[data-vsp-toggle-care]', sectionEl);
+      var care = qs('[data-vsp-care]', sectionEl);
+      if (careBtn && care) {
+        careBtn.addEventListener('click', function () {
+          var open = care.classList.toggle('is-open');
+          careBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+      }
+
       var sizeChartBtn = qs('[data-vsp-toggle-size-chart]', sectionEl);
       var sizeChart = qs('[data-vsp-size-chart]', sectionEl);
       if (sizeChartBtn && sizeChart) {
@@ -2702,7 +2740,7 @@
       "type": "text",
       "id": "model_note",
       "label": "Model / fit note fallback",
-      "info": "Prefer product metafield custom.model_note (or descriptors.subtitle) in Shopify admin. This is only used if those are empty."
+      "info": "Prefer the product metafield named custom.model_note in Shopify admin (key custom.custom_model_note). This fallback is only used if that metafield is empty."
     },
     {
       "type": "text",
@@ -2713,6 +2751,22 @@
     {
       "type": "paragraph",
       "content": "Technical Details body uses the product description from Shopify admin."
+    },
+    {
+      "type": "text",
+      "id": "care_label",
+      "label": "Care instructions label",
+      "default": "Care Instructions"
+    },
+    {
+      "type": "richtext",
+      "id": "care_instructions",
+      "label": "Care instructions fallback",
+      "info": "Used only when the product has no custom.care_instructions metafield. Prefer the metafield so each product can have its own text."
+    },
+    {
+      "type": "paragraph",
+      "content": "In Shopify admin, go to Settings → Custom data → Products, add Care instructions (key custom.care_instructions, type Rich text), then paste the text on the product. If that field is empty, the Care instructions fallback above is shown instead."
     },
     {
       "type": "text",
