@@ -3,10 +3,10 @@
   body:has(#shopify-section-{{ section.id }}) {
     overflow: hidden;
     height: 100%;
-    min-height: 100%;
+    height: 100dvh;
+    min-height: -webkit-fill-available;
     min-height: 100svh;
     min-height: 100dvh;
-    min-height: -webkit-fill-available;
     overscroll-behavior: none;
     background: #000 !important;
     background-color: #000 !important;
@@ -24,9 +24,10 @@
     padding: 0;
     overflow: hidden;
     height: 100%;
+    height: 100dvh;
+    min-height: -webkit-fill-available;
     min-height: 100svh;
     min-height: 100dvh;
-    min-height: -webkit-fill-available;
     background: #000 !important;
   }
 
@@ -36,18 +37,20 @@
     max-width: none;
     width: 100%;
     height: 100%;
+    height: 100dvh;
+    min-height: -webkit-fill-available;
     min-height: 100svh;
     min-height: 100dvh;
-    min-height: -webkit-fill-available;
     overflow: hidden;
   }
 
   .vampire-landing-{{ section.id }} {
     position: relative;
     height: 100%;
+    height: 100dvh;
+    min-height: -webkit-fill-available;
     min-height: 100svh;
     min-height: 100dvh;
-    min-height: -webkit-fill-available;
     overflow: hidden;
     background: #000;
     color: #fff;
@@ -65,10 +68,9 @@
     width: 100%;
     height: 100%;
     height: 100lvh;
-    min-height: 100%;
+    min-height: -webkit-fill-available;
     min-height: 100svh;
     min-height: 100dvh;
-    min-height: -webkit-fill-available;
     z-index: 0;
     pointer-events: none;
   }
@@ -325,6 +327,85 @@
     pointer-events: none;
   }
 
+  .vampire-landing-{{ section.id }}__marquee {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 52%;
+    transform: translateY(-50%);
+    z-index: 4;
+    overflow: hidden;
+    width: 100%;
+    pointer-events: none;
+    mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+  }
+
+  .vampire-landing-{{ section.id }}__marquee-track {
+    display: flex;
+    width: max-content;
+    gap: 0;
+    will-change: transform;
+    animation: vampire-landing-marquee-{{ section.id }} 16s linear infinite;
+  }
+
+  .vampire-landing-{{ section.id }}__marquee-item {
+    flex: 0 0 auto;
+    margin: 0;
+    padding: 0 2.5em 0 0;
+    font-size: clamp(1.3rem, 3vw, 2.35rem);
+    line-height: 1.2;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: #fff;
+  }
+
+  @keyframes vampire-landing-marquee-{{ section.id }} {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .vampire-landing-{{ section.id }}__marquee-track {
+      animation: none;
+      transform: none;
+      max-width: 100%;
+      flex-wrap: wrap;
+      justify-content: center;
+      row-gap: 0.35em;
+      padding: 0 1rem;
+    }
+
+    .vampire-landing-{{ section.id }}__marquee-item {
+      white-space: normal;
+      text-align: center;
+      padding: 0;
+    }
+
+    .vampire-landing-{{ section.id }}__marquee-item[aria-hidden='true'] {
+      display: none;
+    }
+  }
+
+  @media screen and (max-width: 749px) {
+    .vampire-landing-{{ section.id }}__marquee {
+      top: 48%;
+    }
+
+    .vampire-landing-{{ section.id }}__marquee-item {
+      font-size: clamp(1.1rem, 4.4vw, 1.5rem);
+    }
+
+    .vampire-landing-{{ section.id }}__marquee-track {
+      animation-duration: 20s;
+    }
+  }
+
   .vampire-landing-{{ section.id }}__center-copy {
     position: absolute;
     left: 50%;
@@ -344,6 +425,22 @@
     display: block;
     font-size: 1.16em;
     line-height: 0.82;
+  }
+
+  /* Order counter: 50 vertical slices fill white from the bottom up */
+  .vampire-landing-{{ section.id }}__center-main.is-founding-fill {
+    --founding-fill: 0%;
+    background-image: linear-gradient(
+      to top,
+      #fff 0%,
+      #fff var(--founding-fill),
+      rgba(255, 255, 255, 0.48) var(--founding-fill),
+      rgba(255, 255, 255, 0.48) 100%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
   }
 
   .vampire-landing-{{ section.id }}__tel {
@@ -1105,8 +1202,8 @@
       grid-template-columns: 1fr;
       height: 100%;
       height: 100dvh;
-      min-height: 100dvh;
       min-height: -webkit-fill-available;
+      min-height: 100dvh;
     }
 
     .vampire-landing-{{ section.id }}__contact-panel,
@@ -1115,8 +1212,8 @@
       grid-row: 1;
       width: 100%;
       height: 100%;
-      min-height: 100dvh;
       min-height: -webkit-fill-available;
+      min-height: 100dvh;
     }
 
     .vampire-landing-{{ section.id }}__contact-scrim,
@@ -1301,6 +1398,17 @@
     </span>
     <span class="vampire-landing-{{ section.id }}__wordmark-mark" aria-hidden="true">&reg;</span>
   </h1>
+
+  {%- if section.settings.marquee_text != blank -%}
+    {%- assign vampire_marquee_text = section.settings.marquee_text | strip | upcase -%}
+    <div class="vampire-landing-{{ section.id }}__marquee" aria-label="{{ vampire_marquee_text | escape }}">
+      <div class="vampire-landing-{{ section.id }}__marquee-track">
+        <p class="vampire-landing-{{ section.id }}__marquee-item">{{ vampire_marquee_text | escape }}</p>
+        <p class="vampire-landing-{{ section.id }}__marquee-item" aria-hidden="true">{{ vampire_marquee_text | escape }}</p>
+      </div>
+    </div>
+  {%- endif -%}
+
   {%- liquid
     assign cta_words = section.settings.top_right_label | split: ' '
     assign cta_first = cta_words | first
@@ -1359,13 +1467,40 @@
     </p>
   </div>
 
-  <p class="vampire-landing-{{ section.id }}__center-copy">
-    <span class="vampire-landing-{{ section.id }}__tel">
-      {{ section.settings.center_text }}
-      <span class="vampire-landing-{{ section.id }}__tel-meta">6 DEC 6PM GMT+1</span>
+  {%- liquid
+    assign founding_goal = section.settings.founding_goal | default: 50
+    if founding_goal < 1
+      assign founding_goal = 50
+    endif
+    assign founding_count = section.settings.founding_orders | default: 0
+    if shop.metafields.custom.founding_orders != blank
+      assign founding_count = shop.metafields.custom.founding_orders.value | plus: 0
+    endif
+    if founding_count < 0
+      assign founding_count = 0
+    endif
+    if founding_count > founding_goal
+      assign founding_count = founding_goal
+    endif
+    assign founding_fill = founding_count | times: 100.0 | divided_by: founding_goal
+  -%}
+  <p
+    class="vampire-landing-{{ section.id }}__center-copy"
+    data-vampire-drop-at="2026-12-06T17:00:00.000Z"
+    data-founding-count="{{ founding_count }}"
+    data-founding-goal="{{ founding_goal }}"
+    data-founding-label="BECOME ONE OF THE FOUNDING {{ founding_goal }}"
+  >
+    <span class="vampire-landing-{{ section.id }}__tel" data-vampire-countdown-label>
+      <span data-vampire-countdown-label-text>{{ section.settings.center_text }}</span>
+      <span class="vampire-landing-{{ section.id }}__tel-meta" data-vampire-countdown-meta>6 DEC 6PM GMT+1</span>
     </span>
-    <span class="vampire-landing-{{ section.id }}__center-main" id="vampire-countdown-{{ section.id }}">
-      {{ section.settings.phone_line }}
+    <span
+      class="vampire-landing-{{ section.id }}__center-main is-founding-fill"
+      id="vampire-countdown-{{ section.id }}"
+      style="--founding-fill: {{ founding_fill }}%;"
+    >
+      {{ founding_count }}/{{ founding_goal }}
     </span>
   </p>
 
@@ -1633,19 +1768,44 @@
     })();
 
     const countdownEl = document.getElementById('vampire-countdown-' + sectionId);
-    if (countdownEl) {
+    const countdownWrap = countdownEl && countdownEl.closest('[data-vampire-drop-at]');
+    if (countdownEl && countdownWrap) {
       // 6 December 2026, 6:00 PM Barcelona time (CET, UTC+1)
-      const targetTime = Date.UTC(2026, 11, 6, 17, 0, 0);
+      const targetTime = Date.parse(countdownWrap.getAttribute('data-vampire-drop-at') || '') || Date.UTC(2026, 11, 6, 17, 0, 0);
+      const labelTextEl = countdownWrap.querySelector('[data-vampire-countdown-label-text]');
+      const labelMetaEl = countdownWrap.querySelector('[data-vampire-countdown-meta]');
+      const foundingCount = Math.max(0, Number(countdownWrap.getAttribute('data-founding-count')) || 0);
+      const foundingGoal = Math.max(1, Number(countdownWrap.getAttribute('data-founding-goal')) || 50);
+      const foundingLabel =
+        countdownWrap.getAttribute('data-founding-label') ||
+        'BECOME ONE OF THE FOUNDING ' + foundingGoal;
+
+      const applyFoundingFill = function (count) {
+        var capped = Math.max(0, Math.min(foundingGoal, count));
+        // One vertical slice per order (goal parts from the bottom up)
+        var pct = (capped / foundingGoal) * 100;
+        countdownEl.style.setProperty('--founding-fill', pct + '%');
+        countdownEl.classList.add('is-founding-fill');
+      };
+
+      const showFoundingCounter = () => {
+        countdownEl.textContent = foundingCount + '/' + foundingGoal;
+        applyFoundingFill(foundingCount);
+        if (labelTextEl) labelTextEl.textContent = foundingLabel;
+        if (labelMetaEl) labelMetaEl.style.display = 'none';
+      };
 
       const updateCountdown = () => {
         const now = Date.now();
         const diff = targetTime - now;
 
         if (diff <= 0) {
-          countdownEl.textContent = 'LIVE NOW';
+          showFoundingCounter();
           return;
         }
 
+        countdownEl.classList.remove('is-founding-fill');
+        countdownEl.style.removeProperty('--founding-fill');
         const totalSeconds = Math.floor(diff / 1000);
         const daysRemaining = Math.floor(totalSeconds / 86400);
         const hoursRemaining = Math.floor((totalSeconds % 86400) / 3600);
@@ -1901,14 +2061,39 @@
     {
       "type": "text",
       "id": "phone_line",
-      "label": "Phone line",
-      "default": "Tel. (+34 93 301 00 90)"
+      "label": "Countdown placeholder (before drop)",
+      "default": "(COUNTDOWN)",
+      "info": "Only shown before the drop. After drop this becomes the order counter."
     },
     {
       "type": "text",
       "id": "center_text",
-      "label": "Center text",
-      "default": "for comissions"
+      "label": "Label above counter",
+      "default": "BECOME ONE OF THE FOUNDING 50"
+    },
+    {
+      "type": "header",
+      "content": "Founding 50 counter"
+    },
+    {
+      "type": "number",
+      "id": "founding_orders",
+      "label": "Orders so far",
+      "default": 0,
+      "info": "Shown as orders/goal after the drop (e.g. 3/50). Override with shop metafield custom.founding_orders if set."
+    },
+    {
+      "type": "number",
+      "id": "founding_goal",
+      "label": "Founding goal",
+      "default": 50
+    },
+    {
+      "type": "textarea",
+      "id": "marquee_text",
+      "label": "Middle marquee text",
+      "default": "THE FIRST 15 ORDERS GET 10% OFF, AND ALL 50 FOUNDERS JOIN THE FOUNDERS CLUB, WITH EARLY DROPS AND A VOTE ON THE NEXT DESIGN. SHIPS WITHIN 8 WEEKS OF HITTING 50 SALES. FULL REFUND IF WE DON'T REACH 50 BY 20 JANUARY",
+      "info": "Scrolls right to left in a loop across the middle of the landing page. Shown in all caps."
     },
     {
       "type": "text",
